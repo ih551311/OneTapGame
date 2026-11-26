@@ -2,7 +2,7 @@
 #  - Assets\UI\AppIcon.png (256x256)  : 유니티 PlayerSettings의 기본 아이콘
 #  - docs\stove\ReChroma.ico          : 스토브 "윈도우 바탕화면 아이콘 (ICO)" (256,128,64,48,32,16px)
 #  - docs\stove\1x1_500x500.png       : 스토브 상품 페이지 1:1 이미지
-# 모양: 숯색 둥근 사각형 + 회색에서 물감 색으로 바뀌는 고리 (색이 돌아온다는 뜻). 글자 없이 단순하게.
+# 모양: 숯색 둥근 사각형 + 금색 액자 (안은 회색에서 물감 색으로 바뀌는 그림). 글자 없이 단순하게.
 # 이 파일은 BOM 있는 UTF-8이어야 한글 주석이 안 깨진다.
 param([string]$Root = ".")
 
@@ -32,32 +32,34 @@ public static class IconArt
                 using (var pen = new Pen(Color.FromArgb(70, 120, 90, 60), Math.Max(1f, s * 0.02f)))
                     g.DrawPath(pen, path);
             }
-            // 색이 돌아오는 고리: 한쪽 끝은 회색, 돌면서 물감 색(빨강 → 주황 → 노랑 → 초록 → 파랑 → 보라 → 핑크)이 된다
-            Color[] stops = {
-                Color.FromArgb(150, 152, 160), Color.FromArgb(239, 68, 68), Color.FromArgb(249, 115, 22), Color.FromArgb(250, 204, 21),
-                Color.FromArgb(34, 197, 94), Color.FromArgb(59, 130, 246), Color.FromArgb(168, 85, 247), Color.FromArgb(247, 85, 166)
-            };
-            float cx = s / 2f, cy = s / 2f, rad = s * 0.28f, th = s * 0.15f;
-            float start = 150f, sweep = 290f; // 왼쪽 아래에서 시작해 시계 방향으로 돈다
-            int n = 180;
-            for (int i = 0; i <= n; i++)
+            // 금색 액자 + 안쪽 그림: 왼쪽 아래는 색이 빠진 회색, 물결 모양 경계 너머 오른쪽 위는 물감 색이 돌아온 모습
+            float m = s * 0.15f, fw = s * 0.70f, thick = s * 0.075f;
+            RectangleF outer = new RectangleF(m, m, fw, fw);
+            using (var br = new SolidBrush(Color.FromArgb(90, 0, 0, 0)))
+                g.FillRectangle(br, outer.X + s * 0.012f, outer.Y + s * 0.02f, outer.Width, outer.Height);
+            using (var br = new LinearGradientBrush(outer, Color.FromArgb(240, 200, 100), Color.FromArgb(150, 100, 34), 45f))
+                g.FillRectangle(br, outer);
+            RectangleF inner = new RectangleF(m + thick, m + thick, fw - thick * 2, fw - thick * 2);
+            using (var pen = new Pen(Color.FromArgb(110, 70, 30), Math.Max(1f, s * 0.012f)))
+                g.DrawRectangle(pen, inner.X - s * 0.006f, inner.Y - s * 0.006f, inner.Width + s * 0.012f, inner.Height + s * 0.012f);
+            g.SetClip(inner);
+            using (var br = new LinearGradientBrush(inner, Color.FromArgb(206, 208, 214), Color.FromArgb(118, 120, 130), 90f))
+                g.FillRectangle(br, inner);
+            // 색이 돌아온 부분: 물결 모양 경계 오른쪽 위
+            var wave = new GraphicsPath();
+            wave.AddBezier(inner.X + inner.Width * 0.30f, inner.Y - 2, inner.X + inner.Width * 0.62f, inner.Y + inner.Height * 0.30f,
+                           inner.X + inner.Width * 0.18f, inner.Y + inner.Height * 0.62f, inner.X + inner.Width * 0.62f, inner.Y + inner.Height + 2);
+            wave.AddLine(inner.Right + 2, inner.Bottom + 2, inner.Right + 2, inner.Y - 2);
+            wave.CloseFigure();
+            using (var br = new LinearGradientBrush(inner, Color.FromArgb(250, 204, 21), Color.FromArgb(168, 85, 247), 60f))
             {
-                float u = (float)i / n;
-                float pos = u * (stops.Length - 1);
-                int k = Math.Min((int)pos, stops.Length - 2);
-                float f = pos - k;
-                Color c = Color.FromArgb(
-                    (int)(stops[k].R + (stops[k + 1].R - stops[k].R) * f),
-                    (int)(stops[k].G + (stops[k + 1].G - stops[k].G) * f),
-                    (int)(stops[k].B + (stops[k + 1].B - stops[k].B) * f));
-                double ang = (start + sweep * u) * Math.PI / 180.0;
-                float x = cx + (float)Math.Cos(ang) * rad, y = cy + (float)Math.Sin(ang) * rad;
-                using (var br = new SolidBrush(c))
-                    g.FillEllipse(br, x - th / 2f, y - th / 2f, th, th);
+                var cb = new ColorBlend(5);
+                cb.Colors = new Color[] { Color.FromArgb(250, 204, 21), Color.FromArgb(249, 115, 22), Color.FromArgb(239, 68, 68), Color.FromArgb(168, 85, 247), Color.FromArgb(59, 130, 246) };
+                cb.Positions = new float[] { 0f, 0.25f, 0.5f, 0.75f, 1f };
+                br.InterpolationColors = cb;
+                g.FillPath(br, wave);
             }
-            // 가운데 작은 점 (고리의 중심)
-            using (var br = new SolidBrush(Color.FromArgb(235, 236, 240)))
-                g.FillEllipse(br, cx - s * 0.045f, cy - s * 0.045f, s * 0.09f, s * 0.09f);
+            g.ResetClip();
         }        return bmp;
     }
 
