@@ -1,6 +1,6 @@
 ﻿# 타이틀 배경(Title_Background.png)과 로고(Title_Logo.png)를 그린다 (2026-11-27 사용자 요청: 메인화면 배경 교체, 이름 ReChroma. 같은 날 한 번 다시 그림).
 # 사용: powershell -File docs\claude\make_title_art.ps1 -OutDir Assets\UI   (이 파일은 BOM 있는 UTF-8이어야 한글 주석이 안 깨진다)
-# 배경: 버튼(나무)·액자(금색)와 어울리는 미술관 벽. 짙은 청록 벽, 위에서 떨어지는 따뜻한 조명, 아래쪽 나무 징두리 벽, 옅은 물감 얼룩.
+# 배경: 버튼(나무)·액자(금색)와 어울리는 미술관 벽. 짙은 청록 벽, 위에서 떨어지는 따뜻한 조명, 아래쪽 나무 징두리 벽. 장식 없이 깔끔하게 (물감 줄은 사용자 요청으로 뺐다).
 # 로고: 따뜻한 크림색 Cooper Black 글자 + 갈색 테두리, 아래에 물감 방울 9개.
 param([string]$OutDir = "Assets\UI")
 
@@ -54,23 +54,7 @@ public static class TitleArt
                 using (var br = new SolidBrush(Color.FromArgb(a, R() < 0.5 ? 255 : 0, R() < 0.5 ? 255 : 0, 255)))
                     g.FillRectangle(br, (float)(R() * W), (float)(R() * wall), 2f, 2f);
             }
-            // 위쪽 몰딩에서 흘러내린 물감 (가장자리에만, 가운데는 비운다)
-            Color[] dc = { Color.FromArgb(200, 76, 64), Color.FromArgb(222, 140, 56), Color.FromArgb(226, 190, 70), Color.FromArgb(70, 150, 110), Color.FromArgb(80, 120, 200), Color.FromArgb(150, 96, 190), Color.FromArgb(222, 100, 160) };
-            float[] dxs = { 40, 96, 150, 215, 290, 1620, 1690, 1745, 1810, 1872 };
-            for (int i = 0; i < dxs.Length; i++)
-            {
-                float w = 16 + (float)R() * 14, len = 90 + (float)R() * (i % 5 == 2 ? 360 : 230);
-                if (dxs[i] < 400 && len > 210) len = 210; // 프로필 액자와 겹치지 않게
-                Color c = dc[(i * 3 + 1) % dc.Length];
-                using (var br = new SolidBrush(Color.FromArgb(235, c)))
-                {
-                    g.FillRectangle(br, dxs[i], 30, w, len);
-                    g.FillEllipse(br, dxs[i] - 2, 30 + len - w * 0.6f, w + 4, w * 1.5f);
-                    g.FillEllipse(br, dxs[i] - 6, 24, w + 12, 16);
-                }
-                using (var br = new SolidBrush(Color.FromArgb(70, 255, 255, 255)))
-                    g.FillRectangle(br, dxs[i] + w * 0.2f, 40, w * 0.18f, len - 16);
-            }            // 몰딩(위쪽 걸개 레일)
+            // 몰딩(위쪽 걸개 레일)
             using (var br = new SolidBrush(Color.FromArgb(34, 24, 20)))
                 g.FillRectangle(br, 0, 0, W, 30);
             using (var br = new SolidBrush(Color.FromArgb(96, 70, 48)))
