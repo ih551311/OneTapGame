@@ -45,6 +45,7 @@ namespace LastBullet.Stage
             paints[(int)color] += paintAmount;
             Debug.Log($"[RunBag] 종이조각 +{paperScraps} (합계 {PaperScraps}), {PaintColors.KoreanNames[(int)color]} 물감 +{paintAmount} (합계 {paints[(int)color]})");
             Changed?.Invoke();
+            LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Pickup, 0.6f);
         }
 
         // 클리어: 가방의 재료를 창고로 옮긴다. 물감이 500을 넘으면 창고가 넘친 양을 버린다.

@@ -69,6 +69,7 @@ namespace LastBullet.Inventory
             DrawingPaper++;
             Debug.Log($"[Inventory] 종이 합성: 종이조각 {PaperScraps}개 남음, 그림용 종이 {DrawingPaper}장");
             SaveAndNotify();
+            LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Craft);
             return true;
         }
 

@@ -42,6 +42,7 @@ namespace LastBullet.Stage
         {
             GalleryStore.SetFrame(slot, paintingId);
             Debug.Log($"[PictureFrame] {slot}번 액자에 {paintingId} 걸기");
+            LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Hang);
             Refresh();
         }
 

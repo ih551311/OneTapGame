@@ -55,6 +55,8 @@ namespace LastBullet.Player
                 DamagedFrom?.Invoke(source.Value);
             if (Hp == 0)
                 Die();
+            else
+                LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Hurt);
             return true;
         }
 
@@ -78,6 +80,7 @@ namespace LastBullet.Player
         {
             IsDead = true;
             Debug.Log("[PlayerHealth] 사망");
+            LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Down);
             // 잃는 양을 결과 창에 보여 주려고 비우기 전에 요약을 받아 둔다
             RunSummary lost = RunBag.Current != null ? RunBag.Current.Summary() : default;
             if (RunBag.Current != null)

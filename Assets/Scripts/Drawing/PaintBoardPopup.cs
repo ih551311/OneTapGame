@@ -139,6 +139,7 @@ namespace LastBullet.Drawing
 
             inventory.UseDrawingPaper();
             Debug.Log($"[PaintBoard] 그림 완성: {info.id}");
+            LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Done);
             Close();
         }
 

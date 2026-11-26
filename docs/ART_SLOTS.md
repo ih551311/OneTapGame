@@ -56,8 +56,8 @@
 | 에셋 `Assets/FREE Adventure RPG Fantasy Game Music Pack/Core Gameplay/` 의 `Happy Clouds LOOP BPM110.wav`(타이틀, 0.35), `Harping On LOOP BPM98.wav`(미술관, 0.3) | 배경음악. 서서히 커지며 시작해 끝없이 되풀이. 다른 곡으로 바꾸려면 씬의 `BackgroundMusic`(MusicPlayer)의 Music 칸에 끼운다. 전투 맵에는 음악이 없다 | `0_Title`, `1_Museum`의 `BackgroundMusic` |
 | `Assets/UI/StageTitle_<Forest|Castle|Desert>_<Day|Night>.png` (6장) | 맵 입장 안내의 맵 이름과 낮/밤 글자 "사막 · 밤" 등 | 640×96 | 안내 창 배경은 `Popup_Panel.png`, 아래 "얻는 물감" 줄은 `StageColors_*.png`를 같이 씀. 숲·성 마을·사막 씬의 `Canvas/MapIntro` |
 | `Assets/UI/Arrow_Right.png` | 만드는 법 화살표 (재료 → 결과) | 96×64 | 오른쪽을 가리키게 그린다 |
-| `Assets/UI/Title_Background.png` | 타이틀 배경 (화면 전체) | 1920×1080 | 화면 크기에 맞게 늘어난다 |
-| `Assets/UI/Title_Logo.png` | 타이틀 로고 "LAST BULLET 마지막 탄환" | 1024×320 | |
+| `Assets/UI/Title_Background.png` | 타이틀 배경 (화면 전체): 어두운 캔버스 위에 마른 붓 자국, 왼쪽은 회색·오른쪽은 물감 색 (2026-11-27 교체, `docs/claude/make_title_art.ps1`) | 1920×1080 | 화면 크기에 맞게 늘어난다 |
+| `Assets/UI/Title_Logo.png` | 타이틀 로고 "ReChroma" (글자마다 물감 색). `Canvas/Logo`가 쓴다. 다시 그리려면 `docs/claude/make_title_art.ps1` | 1200×360 | |
 | `Assets/UI/Slider_Background.png` | 슬라이더 바탕 | 128×32 | **9-slice**, 모서리 12px |
 | `Assets/UI/Slider_Fill.png` | 슬라이더 채움 | 128×32 | **9-slice**, 모서리 12px |
 | `Assets/UI/Slider_Handle.png` | 슬라이더 손잡이 | 64×64 | |
@@ -220,3 +220,4 @@ Enemy_Charger            ← 기능 (EnemyHealth, EnemyAI, EnemyDrop, NavMeshAge
 | `Assets/UI/Slot_Back.png`, `Slot_Selected.png` | **무기 슬롯 칸** (`Canvas/WeaponSlots/Slot_1·2/Back`): 탄약 숫자 위의 작은 칸 두 개(1 소총, 2 바주카). 보통 칸(`Slot_Back`)과 들고 있는 칸(`Slot_Selected`, 더 밝은 종이 + 호박색 테두리)을 코드가 바꿔 끼운다. 9-slice(모서리 20px, `Image.Type.Sliced`). 칸 안 그림은 `Weapon_Icon.png`·`Weapon_Bazooka.png`, 키 번호 판은 `Skill_Cooldown.png`(흰 원)에 색을 입힌 것. 사용자가 같은 이름으로 덮어써서 바꾼다 | 96×64, 96×64 | 숲·성 마을·사막 `Canvas/WeaponSlots` |
 | `Assets/UI/Weapon_Bazooka.png` | **바주카 HUD 그림** (`Canvas/AmmoDisplay/WeaponIcon`이 바주카를 들면 소총 그림 `Weapon_Icon.png` 대신 이 그림으로 바뀐다. 코드가 소총 그림과 같은 색으로 그렸고, 같은 이름으로 덮어써서 바꾼다) | 128×48 | 숲·성 마을·사막 `Canvas/AmmoDisplay/WeaponIcon` |
 | `Assets/Materials/Bazooka.mat` (모델 `Assets/Low Poly Weapons VOL.1/Prefabs/RPG7.prefab`) | **바주카포 모델·머티리얼** (1인칭 `FirstPersonGun/Model/BazookaHolder/Rpg`, 3인칭 `R.Hand/ThirdPersonBazooka/Rpg`, 날아가는 로켓 몸체). 모델은 에셋 팩의 RPG7이고 다른 모델로 바꾸려면 `Rpg` 자식을 교체한다 | RPG7 약 1.1m | 숲·성 마을·사막 |
+| `Assets/Models/FirstPerson/FirstPersonArm_Sleeve_R/L.asset`, `BazookaArm_Sleeve_R.asset` + `Materials/FirstPersonArm_Sleeve.mat` | **1인칭 소매** (팔 메시의 팔꿈치 쪽 부분을 살짝 부풀려 만든 옷소매, 손목에 접은 단). 각 팔 아래 자식 `Sleeve`. 색은 머티리얼 `_BaseColor`에서 바꾼다. 직접 만든 손 모델로 바꾸면 `Sleeve`를 지운다 (2026-11-27) | 숲·성 마을·사막 |
