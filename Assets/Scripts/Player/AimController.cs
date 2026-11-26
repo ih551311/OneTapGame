@@ -43,11 +43,20 @@ namespace LastBullet.Player
         [Tooltip("한 걸음 거리(1m)당 흔들림 박자 수. 클수록 빠르게 흔들린다")]
         [SerializeField] float bobCyclesPerMeter = 0.37f;
 
+        [Header("사망 연출 (2026-11-26 사용자 결정: 1인칭 그대로 카메라가 바닥으로 쓰러진다)")]
+        [Tooltip("죽으면 카메라가 내려가는 높이 (m). 머리 높이에서 바닥 가까이로")]
+        [SerializeField] float deathDropHeight = 1.25f;
+        [Tooltip("죽으면 화면이 옆으로 기우는 각도 (도)")]
+        [SerializeField] float deathTilt = 75f;
+        [Tooltip("쓰러지는 데 걸리는 시간 (초)")]
+        [SerializeField] float deathDuration = 0.9f;
+
         float normalFov, normalDistance, normalShoulderX, normalShoulderY, normalShoulderZ, normalArm;
         float amount; // 0 = 평소, 1 = 완전히 조준
-        CameraZoom zoom; // 휠로 3인칭 ↔ 1인칭 (없으면 늘 3인칭)
+        CameraZoom zoom; // 1인칭 고정 (CameraZoom)
         CharacterController controller;
         float bobPhase, moveAmount;
+        float deathProgress; // 0 = 서 있음, 1 = 바닥에 쓰러짐
 
         public bool IsAiming => amount > 0.5f;
 
@@ -96,7 +105,13 @@ namespace LastBullet.Player
                 bobX = Mathf.Sin(bobPhase) * bobSway * moveAmount * scale;        // 좌우는 두 걸음에 한 번
             }
 
+            // 사망 연출: 카메라가 점점 빨라지며 바닥으로 내려가고 옆으로 기운다
+            bool dead = health != null && health.IsDead;
+            deathProgress = Mathf.MoveTowards(deathProgress, dead ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.1f, deathDuration));
+            float fall = deathProgress * deathProgress;
+
             var lens = followCamera.Lens;
+            lens.Dutch = deathTilt * fall;
             fovKick = Mathf.MoveTowards(fovKick, 0f, Mathf.Max(0.5f, fovKick * 6f) * Time.unscaledDeltaTime); // 빠르게 줄다가 끝은 천천히
             lens.FieldOfView = Mathf.Lerp(normalFov, aimFieldOfView, eased) + fovKick;
             followCamera.Lens = lens;
@@ -104,7 +119,7 @@ namespace LastBullet.Player
             follow.VerticalArmLength = Mathf.Lerp(normalArm, 0f, z);
             var shoulder = follow.ShoulderOffset;
             shoulder.x = Mathf.Lerp(baseShoulderX, Mathf.Lerp(aimShoulderX, 0f, z), eased) + bobX;
-            shoulder.y = Mathf.Lerp(normalShoulderY, 0f, z) + bobY;
+            shoulder.y = Mathf.Lerp(normalShoulderY, 0f, z) + bobY - deathDropHeight * fall;
             shoulder.z = Mathf.Lerp(normalShoulderZ, 0f, z);
             follow.ShoulderOffset = shoulder;
 
@@ -127,6 +142,7 @@ namespace LastBullet.Player
                 return;
             var lens = followCamera.Lens;
             lens.FieldOfView = normalFov;
+            lens.Dutch = 0f;
             followCamera.Lens = lens;
             follow.CameraDistance = normalDistance;
             follow.VerticalArmLength = normalArm;

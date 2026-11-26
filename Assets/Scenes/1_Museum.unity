@@ -735,6 +735,9 @@ MonoBehaviour:
   bobHeight: 0.045
   bobSway: 0.03
   bobCyclesPerMeter: 0.37
+  deathDropHeight: 1.25
+  deathTilt: 75
+  deathDuration: 0.9
 --- !u!114 &2619194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -747,10 +750,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b92a166289900c041bebf5da113ec8e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastBullet.Player.CameraZoom
-  stepPerNotch: 0.2
-  smoothSpeed: 4
-  firstPersonThreshold: 0.92
-  startFirstPerson: 0
 --- !u!114 &2619195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19175,11 +19174,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c41504ec2fadf2a49831a774bed2f0cf, type: 3}
   m_PrefabInstance: {fileID: 585783599}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &585783601 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -5225780360458247591, guid: c41504ec2fadf2a49831a774bed2f0cf, type: 3}
-  m_PrefabInstance: {fileID: 585783599}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &590441906
 GameObject:
   m_ObjectHideFlags: 0
@@ -31254,7 +31248,6 @@ GameObject:
   - component: {fileID: 1130844506}
   - component: {fileID: 1130844504}
   - component: {fileID: 1130844502}
-  - component: {fileID: 1130844507}
   m_Layer: 0
   m_Name: StageMap
   m_TagString: Untagged
@@ -31314,22 +31307,6 @@ Transform:
   - {fileID: 585783600}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1130844507
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1130844501}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4d82f0f45c47794fa2c7276dd820eb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastBullet.Stage.PlanarMirror
-  mirror: {fileID: 585783601}
-  resolution: 0.5
-  maxDistance: 14
-  clipOffset: 0.03
 --- !u!1 &1135504836
 GameObject:
   m_ObjectHideFlags: 0
@@ -45317,7 +45294,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f2cc8466fe379414d9d8fcd881f82638, type: 3}
   - {fileID: 21300000, guid: bcfd638a30f55c143a33e68512e05f8b, type: 3}
   - {fileID: 21300000, guid: b78176e3ceaa0a4449dd53658d88a849, type: 3}
-  jokes:
+  messages:
   - "\uAC8C\uC784 \uD301|\uBA38\uB9AC\uB97C \uB9DE\uD788\uBA74 \uD53C\uD574 2\uBC30,
     \uBB3C\uAC10\uB3C4 1.5\uBC30\uC608\uC694."
   - "\uAC8C\uC784 \uD301|Q\uB85C \uAD6C\uB974\uB294 \uB3D9\uC548\uC740 \uC7A0\uAE50
@@ -45339,16 +45316,30 @@ MonoBehaviour:
     \uC4F4 \uBB3C\uAC10\uB3C4 \uB3CC\uC544\uC640\uC694."
   - "\uAC8C\uC784 \uD301|\uB9F5 \uD55C\uAC00\uC6B4\uB370 \uBCF4\uC2A4\uC758 \uB0B4\uB824\uCE58\uAE30\uB294
     \uC810\uD504\uB098 Q\uB85C \uD53C\uD560 \uC218 \uC788\uC5B4\uC694."
-  - "\uD560\uC544\uBC84\uC9C0\uC758 \uBA54\uBAA8|\uC544\uCE68\uB9C8\uB2E4 \uC561\uC790\uC758
-    \uBA3C\uC9C0\uB97C \uD134\uB2E4. \uC544\uD649 \uAC1C\uB97C \uB2E4 \uD138\uBA74
-    \uD55C \uC2DC\uAC04\uC774 \uAC04\uB2E4."
-  - "\uD560\uC544\uBC84\uC9C0\uC758 \uBA54\uBAA8|\uBE44 \uC624\uB294 \uB0A0\uC5D4
-    \uD560\uBA38\uB2C8\uAC00 \uC624\uC2E0\uB2E4. \uB298 \uC544\uD649 \uBC88\uC9F8
-    \uC561\uC790 \uC55E\uC5D0 \uC11C \uACC4\uC2E0\uB2E4."
-  - "\uD560\uC544\uBC84\uC9C0\uC758 \uBA54\uBAA8|\uC0C9\uC740 \uCC98\uC74C \uC9DC
-    \uB193\uC558\uC744 \uB54C\uAC00 \uC81C\uC77C \uACF1\uB2E4."
-  - "\uD560\uC544\uBC84\uC9C0\uC758 \uBA54\uBAA8|\uCC3D\uACE0 \uC548\uCABD\uC5D0
-    \uD070 \uAC70\uC6B8\uC774 \uC788\uB2E4. \uB0AE\uC5D0\uB294 \uADF8\uB0E5 \uAC70\uC6B8\uC774\uB2E4."
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uBC1C\uB85C** \uAC8C\uC784\uC744
+    \uD558\uBA74\uC11C \uC6D0\uD0ED\uC5D0 \uC7AC\uBBF8\uB97C \uB290\uAEF4\uC11C \uC6D0\uD0ED\uD558\uB294
+    \uAC8C\uC784\uC744 \uB9CC\uB4E4\uB824 \uD588\uB2E4\uAC00 \uBC14\uB01C"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uC5D0\uC14B \uAD6C\uD558\uAE30\uAC00
+    \uD798\uB4E4\uC5C8\uACE0 \uADF8\uB0E5 \uD798\uB4E4\uC5C8\uB2E4"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uD50C\uB808\uC774\uC5B4\uAC00 \uC9C1\uC811
+    \uADF8\uB9BC\uC744 \uADF8\uB9B4\uC218\uC788\uB294\uAC70\u314E"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uBAA8\uC158, \uC0AC\uC6B4\uB4DC\uAC00
+    \uC880 \uB9CE\uC774 \uC544\uC27D\uB2E4"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uC695\uC740 \uD558\uC9C0 \uB9D0\uC544\uC8FC\uC138\uC694
+    \u3160\u3160"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uC544\uC27D\uB124\uC694"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uD558\uB298\uC0C9 \uC774\uC720-\uADF8\uB0E5\uC774\uC068"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uCE90\uB9AD\uD130 \uBAA8\uC158\uC774
+    \uC5B4\uC0C9\uD55C\uAC8C \uC6C3\uACBB\uB2E4"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uB09C\uC774\uB3C4\uB294 \uB9E4\uC6B0
+    \uC27D\uB2E4\uACE0 \uC0DD\uAC01\uD569\uB2C8\uB2E4"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uC7AC\uBBF9\uAC8C\uD574\uC8FC\uC138\uC694"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uBC1C\uB85C\uB780\uD2B8\uD558\uC2E4\uBD84\uC5F0\uB77D\uC8FC\uC138\uC694"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uD074\uB85C\uB4DC\uB97C 99% \uC37C\uB294\uB370
+    \uD074\uB85C\uB4DC\uB2D8\uAED8 \uAC10\uC0AC\uD558\uAD6C\uC694"
+  - "\uAC1C\uBC1C\uC790\uC758 \uD55C\uB9C8\uB514|\uC774 \uAC8C\uC784\uC744 \uD558\uC2E0\uB2E4\uBA74
+    \uC7AC\uBC0B\uAC8C \uD558\uC2DC\uACE0 \uD53C\uB4DC\uBC31\uC744 \uD574\uC8FC\uC2DC\uBA74
+    \uAC10\uC0AC\uD558\uAC9F\uC2B5\uB2C8\uB2E4"
   minTime: 1.5
   answerDelay: 0
   fadeTime: 0.2

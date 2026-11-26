@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: PortalMirror
-  m_Shader: {fileID: 4800000, guid: fbcd86d3b17b60946beedb570bc09cbe, type: 3}
+  m_Shader: {fileID: 4800000, guid: b21e9c4eec980b54bb47d0400460d0ce, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -89,12 +89,14 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
+    - _Aspect: 0.625
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _Brightness: 1
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _CoreSize: 0.12
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
@@ -108,6 +110,7 @@ Material:
     - _Metallic: 1
     - _OcclusionStrength: 1
     - _Parallax: 0.005
+    - _PullSpeed: 0.9
     - _QueueOffset: 0
     - _ReceiveShadows: 1
     - _Smoothness: 0.95
@@ -116,6 +119,7 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
+    - _Twist: 5
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
@@ -123,6 +127,8 @@ Material:
     - _BaseColor: {r: 0.55, g: 0.62, b: 0.78, a: 1}
     - _Color: {r: 0.54999995, g: 0.62, b: 0.78, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GlowColor: {r: 0.54999995, g: 0.29999998, b: 1, a: 1}
+    - _HotColor: {r: 1, g: 0.75, b: 0.45, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _Tint: {r: 0.86, g: 0.92, b: 1, a: 1}
   m_BuildTextureStacks: []

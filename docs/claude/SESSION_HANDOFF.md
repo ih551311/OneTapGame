@@ -817,3 +817,9 @@ Phase 1에서 한 일 (2026-10-29):
 - 원인: Assets/Scripts/Stage/PlanarMirror.cs가 반사 화면을 그리려고 GL.invertCulling = true 를 켠 뒤 끄지 않았다. 에디터에서는 가려졌지만 빌드에서는 그 상태가 주 카메라까지 남아, 한 겹짜리 바닥(Plane)이 안 그려지고 캐릭터·물건이 안팎 뒤집혀 보였다 (거울이 화면에 들어오는 순간부터).
 - 고침: Render() 바로 뒤에 GL.invertCulling = false. 빌드(Builds/ReChroma)로 확인: 바닥 널빤지와 캐릭터 옷이 정상.
 - 같은 증상이 있었던 임시 실험 코드(TempShot)는 지웠다.
+
+## 2026-11-26 3인칭 없애고 1인칭 고정, 사망 연출, 블랙홀 거울 (사용자 요청, 노트북에서 작업)
+- **1인칭 고정**: `CameraZoom`을 늘 1인칭으로 바꿨다(휠 입력 없음, `Zoom`=1, `IsFirstPerson`=true는 다른 스크립트가 읽어서 남김). 내 모습은 켜질 때마다 숨긴다(`OnEnable`). 미술관도 1인칭. 안 쓰게 된 `Phase68BattleFirstPersonSetup`은 지웠다. 전투 맵 조작 안내 판(Phase 101)에서 "시점 전환 휠" 문구를 빼고 다시 만들었다.
+- **사망 연출(a안)**: 죽으면 1인칭 그대로 카메라가 점점 빨라지며 바닥 가까이(1.25m 아래)로 내려가고 옆으로 75도 기운다(`AimController`의 `deathDropHeight`·`deathTilt`·`deathDuration`). 확인(미술관에서 강제로 죽여 캡처): 카메라가 카펫 높이로 기울어 쓰러진 화면. 못 본 것: 전투 맵에서 실제로 맞아 죽는 모습, 결과 창이 뜰 때의 화면.
+- **블랙홀 거울**: 미술관 포털의 거울 면을 `Assets/Shaders/BlackHole.shader`로 바꿨다(메뉴 `LastBullet > Phase 103 포털 거울을 블랙홀로 바꾸기`, 다시 실행해도 같음). 가운데 까만 구멍 + 둘레 보라/금빛 소용돌이가 안쪽으로 흐른다. 반사 카메라가 필요 없어 `StageMap`의 `PlanarMirror`는 떼었다(`PlanarMirror.cs`는 파일로 남김). 확인(미술관 플레이 캡처): 문틀 안에서 소용돌이가 보임. 못 본 것: 움직이는 모습(캡처는 정지 화면), 가까이 갔을 때, 빌드.
+- **아직 남은 것**: 3인칭 전용 코드·씬 오브젝트(`ThirdPersonGunPose`·`ThirdPersonBazookaPose`·`ThirdPersonGun`·`ThirdPersonBazooka`·`ThirdPersonPistol`)는 그대로다. 1인칭 팔이 3인칭 자세에서 뽑은 메쉬라서 지울 때 확인이 필요하다. `ThirdPersonCamera`는 이름만 3인칭인 마우스 시점 스크립트라 지우면 안 된다. 우클릭 조준 때 3인칭용 어깨 이동 코드도 정리 후보.

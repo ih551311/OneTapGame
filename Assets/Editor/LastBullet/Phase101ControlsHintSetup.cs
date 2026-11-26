@@ -59,7 +59,7 @@ namespace LastBullet.EditorTools
                 go.transform.SetParent(root.transform, false);
                 var text = go.GetComponent<TextMeshProUGUI>();
                 text.font = font != null ? font : TMP_Settings.defaultFontAsset;
-                text.text = "이동 WASD · 달리기 Shift · 점프 Space · 구르기 Q · 쏘기 좌클릭 · 조준 우클릭 · 재장전 R\n무기 1 소총 / 2 바주카 / F 바꾸기 · 물감 폭탄 E · 시점 전환 휠 · 메뉴 ESC";
+                text.text = "이동 WASD · 달리기 Shift · 점프 Space · 구르기 Q · 쏘기 좌클릭 · 조준 우클릭 · 재장전 R\n무기 1 소총 / 2 바주카 / F 바꾸기 · 물감 폭탄 E · 메뉴 ESC";
                 text.fontSize = 30f;
                 text.color = new Color32(0x3E, 0x28, 0x18, 0xFF);
                 text.alignment = TextAlignmentOptions.Center;
