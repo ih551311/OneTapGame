@@ -823,3 +823,9 @@ Phase 1에서 한 일 (2026-10-29):
 - **사망 연출(a안)**: 죽으면 1인칭 그대로 카메라가 점점 빨라지며 바닥 가까이(1.25m 아래)로 내려가고 옆으로 75도 기운다(`AimController`의 `deathDropHeight`·`deathTilt`·`deathDuration`). 확인(미술관에서 강제로 죽여 캡처): 카메라가 카펫 높이로 기울어 쓰러진 화면. 못 본 것: 전투 맵에서 실제로 맞아 죽는 모습, 결과 창이 뜰 때의 화면.
 - **블랙홀 거울**: 미술관 포털의 거울 면을 `Assets/Shaders/BlackHole.shader`로 바꿨다(메뉴 `LastBullet > Phase 103 포털 거울을 블랙홀로 바꾸기`, 다시 실행해도 같음). 가운데 까만 구멍 + 둘레 보라/금빛 소용돌이가 안쪽으로 흐른다. 반사 카메라가 필요 없어 `StageMap`의 `PlanarMirror`는 떼었다(`PlanarMirror.cs`는 파일로 남김). 확인(미술관 플레이 캡처): 문틀 안에서 소용돌이가 보임. 못 본 것: 움직이는 모습(캡처는 정지 화면), 가까이 갔을 때, 빌드.
 - **아직 남은 것**: 3인칭 전용 코드·씬 오브젝트(`ThirdPersonGunPose`·`ThirdPersonBazookaPose`·`ThirdPersonGun`·`ThirdPersonBazooka`·`ThirdPersonPistol`)는 그대로다. 1인칭 팔이 3인칭 자세에서 뽑은 메쉬라서 지울 때 확인이 필요하다. `ThirdPersonCamera`는 이름만 3인칭인 마우스 시점 스크립트라 지우면 안 된다. 우클릭 조준 때 3인칭용 어깨 이동 코드도 정리 후보.
+
+## 2026-11-26 캐릭터(3인칭 모델) 지우기 — 1인칭 전용 (사용자: "3인칭 캐릭터가 못생겨서 1인칭으로 만든다, 캐릭터는 지우고 시점만 그대로")
+- 메뉴 `LastBullet > Phase 104 캐릭터 지우기 (1인칭 전용)`로 4개 씬(미술관·숲·성 마을·사막)의 `Player/Model`(캐릭터 몸과 R.Hand 아래 `ThirdPersonGun`·`ThirdPersonPistol`·`ThirdPersonBazooka`)과 Missing 스크립트를 지웠다. 카메라 자리(`CameraTarget`), 충돌, 1인칭 팔·총(`Main Camera/FirstPersonGun`)은 그대로.
+- 지운 코드: `PlayerAnimator`, `UnarmedArmPose`, 캐릭터 만드는 메뉴 `Phase28PlayerCharacterSetup`·`Phase66MuseumUnarmedSetup`. `CameraZoom`은 숨길 모습이 없어 `Zoom`=1, `IsFirstPerson`=true만 남겼다(다른 스크립트가 읽음).
+- 확인(실제 플레이): 숲 — 1인칭 팔·AK47·조준점·체력·무기칸 정상, 죽으면 결과 창(쓰러졌어요) 정상. 미술관 — 정상. 콘솔 오류 0건. 못 본 것: 성 마을·사막 플레이, 실제 사격·재장전·바주카, 보스, 빌드.
+- **남은 것**: `ThirdPersonGunPose`·`ThirdPersonBazookaPose` 스크립트와 그것을 쓰는 옛 셋업 메뉴(Phase 50·51·61·62·64·65·93)는 컴파일 때문에 그대로 둠(씬에서는 쓰지 않는 죽은 코드). 캐릭터 에셋(`Assets/Models/Character`, `Assets/Animations/PlayerCharacter.controller`, `Assets/Prefabs/PlayerCharacter.prefab`)도 남겨 둠(안 쓰면 나중에 지워도 됨). `ThirdPersonCamera`는 마우스 시점 스크립트라 지우면 안 됨.
