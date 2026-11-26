@@ -2,7 +2,7 @@
 #  - Assets\UI\AppIcon.png (256x256)  : 유니티 PlayerSettings의 기본 아이콘
 #  - docs\stove\ReChroma.ico          : 스토브 "윈도우 바탕화면 아이콘 (ICO)" (256,128,64,48,32,16px)
 #  - docs\stove\1x1_500x500.png       : 스토브 상품 페이지 1:1 이미지
-# 모양: 숯색 둥근 사각형 + 금색 액자 (안은 회색에서 물감 색으로 바뀌는 그림). 글자 없이 단순하게.
+# 모양: 청록 단색 둥근 사각형 + 크림색 물감 팔레트 (엄지 구멍, 물감 자국 네 개). 단색·무광택, 글자 없음.
 # 이 파일은 BOM 있는 UTF-8이어야 한글 주석이 안 깨진다.
 param([string]$Root = ".")
 
@@ -26,40 +26,36 @@ public static class IconArt
             float s = size;
             float r = s * 0.22f;
             using (var path = RoundRect(0, 0, s, s, r))
+            using (var br = new SolidBrush(Color.FromArgb(43, 74, 79)))
+                g.FillPath(br, path);            // 물감 팔레트: 크림색 납작한 모양 + 엄지 구멍 + 물감 자국 네 개. 그라데이션·광택 없이 단색, 가장자리는 살짝 울퉁불퉁하게
+            var rnd = new Random(7);
+            float cx = s * 0.5f, cy = s * 0.52f;
+            int pts = 14;
+            var shape = new PointF[pts];
+            for (int i = 0; i < pts; i++)
             {
-                using (var br = new LinearGradientBrush(new RectangleF(0, 0, s, s), Color.FromArgb(34, 36, 44), Color.FromArgb(18, 19, 24), 90f))
-                    g.FillPath(br, path);
-                using (var pen = new Pen(Color.FromArgb(70, 120, 90, 60), Math.Max(1f, s * 0.02f)))
-                    g.DrawPath(pen, path);
+                double ang = i * 2 * Math.PI / pts;
+                double wob = 0.93 + rnd.NextDouble() * 0.14;
+                shape[i] = new PointF(cx + (float)(Math.Cos(ang) * s * 0.37 * wob), cy + (float)(Math.Sin(ang) * s * 0.30 * wob));
             }
-            // 금색 액자 + 안쪽 그림: 왼쪽 아래는 색이 빠진 회색, 물결 모양 경계 너머 오른쪽 위는 물감 색이 돌아온 모습
-            float m = s * 0.15f, fw = s * 0.70f, thick = s * 0.075f;
-            RectangleF outer = new RectangleF(m, m, fw, fw);
-            using (var br = new SolidBrush(Color.FromArgb(90, 0, 0, 0)))
-                g.FillRectangle(br, outer.X + s * 0.012f, outer.Y + s * 0.02f, outer.Width, outer.Height);
-            using (var br = new LinearGradientBrush(outer, Color.FromArgb(240, 200, 100), Color.FromArgb(150, 100, 34), 45f))
-                g.FillRectangle(br, outer);
-            RectangleF inner = new RectangleF(m + thick, m + thick, fw - thick * 2, fw - thick * 2);
-            using (var pen = new Pen(Color.FromArgb(110, 70, 30), Math.Max(1f, s * 0.012f)))
-                g.DrawRectangle(pen, inner.X - s * 0.006f, inner.Y - s * 0.006f, inner.Width + s * 0.012f, inner.Height + s * 0.012f);
-            g.SetClip(inner);
-            using (var br = new LinearGradientBrush(inner, Color.FromArgb(206, 208, 214), Color.FromArgb(118, 120, 130), 90f))
-                g.FillRectangle(br, inner);
-            // 색이 돌아온 부분: 물결 모양 경계 오른쪽 위
-            var wave = new GraphicsPath();
-            wave.AddBezier(inner.X + inner.Width * 0.30f, inner.Y - 2, inner.X + inner.Width * 0.62f, inner.Y + inner.Height * 0.30f,
-                           inner.X + inner.Width * 0.18f, inner.Y + inner.Height * 0.62f, inner.X + inner.Width * 0.62f, inner.Y + inner.Height + 2);
-            wave.AddLine(inner.Right + 2, inner.Bottom + 2, inner.Right + 2, inner.Y - 2);
-            wave.CloseFigure();
-            using (var br = new LinearGradientBrush(inner, Color.FromArgb(250, 204, 21), Color.FromArgb(168, 85, 247), 60f))
+            using (var gp = new GraphicsPath())
             {
-                var cb = new ColorBlend(5);
-                cb.Colors = new Color[] { Color.FromArgb(250, 204, 21), Color.FromArgb(249, 115, 22), Color.FromArgb(239, 68, 68), Color.FromArgb(168, 85, 247), Color.FromArgb(59, 130, 246) };
-                cb.Positions = new float[] { 0f, 0.25f, 0.5f, 0.75f, 1f };
-                br.InterpolationColors = cb;
-                g.FillPath(br, wave);
+                gp.AddClosedCurve(shape, 0.5f);
+                using (var br = new SolidBrush(Color.FromArgb(240, 228, 200))) g.FillPath(br, gp);
+                g.SetClip(gp);
+                // 엄지 구멍
+                using (var br = new SolidBrush(Color.FromArgb(43, 74, 79)))
+                    g.FillEllipse(br, cx + s * 0.10f, cy + s * 0.07f, s * 0.14f, s * 0.12f);
+                g.ResetClip();
             }
-            g.ResetClip();
+            Color[] ps = { Color.FromArgb(214, 70, 58), Color.FromArgb(236, 178, 46), Color.FromArgb(52, 112, 190), Color.FromArgb(120, 122, 130) };
+            float[] px = { -0.20f, -0.05f, 0.11f, 0.24f }, py = { 0.00f, -0.12f, -0.14f, -0.03f }, pr = { 0.075f, 0.07f, 0.075f, 0.062f };
+            for (int i = 0; i < ps.Length; i++)
+                using (var br = new SolidBrush(ps[i]))
+                {
+                    float rr = s * pr[i];
+                    g.FillEllipse(br, cx + s * px[i] - rr, cy + s * py[i] - rr * 0.9f, rr * 2, rr * 1.8f);
+                }
         }        return bmp;
     }
 
