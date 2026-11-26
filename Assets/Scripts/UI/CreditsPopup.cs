@@ -12,7 +12,7 @@ namespace LastBullet.UI
 
         const string Text =
             "<size=44><b>ReChroma</b></size>\n" +
-            "만든 사람  CheeseBugi\n\n" +
+            "만든 사람  hsam\n\n" +
             "<b>3D 모델·환경</b>\n" +
             "Old LowPoly premium Furniture - Creation Forge\n" +
             "Furniture Mega Pack - dlgames\n" +
