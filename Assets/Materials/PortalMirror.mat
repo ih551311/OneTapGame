@@ -92,7 +92,7 @@ Material:
     - _Aspect: 0.625
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _Brightness: 1.2
+    - _Brightness: 1.5
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
@@ -113,6 +113,7 @@ Material:
     - _PullSpeed: 0.9
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _Saturation: 0
     - _Smoothness: 0.95
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1

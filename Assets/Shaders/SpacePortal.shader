@@ -14,6 +14,7 @@ Shader "LastBullet/SpacePortal"
         _Speed ("Star Speed", Range(0, 3)) = 0.8
         _StarAmount ("Star Amount", Range(0.2, 1)) = 0.75
         _Brightness ("Brightness", Range(0, 3)) = 1.2
+        _Saturation ("Saturation (0 = black and white)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -37,6 +38,7 @@ Shader "LastBullet/SpacePortal"
                 float _Speed;
                 float _StarAmount;
                 float _Brightness;
+                float _Saturation;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -130,6 +132,10 @@ Shader "LastBullet/SpacePortal"
                 color += float3(0.25, 0.2, 0.5) * exp(-r * r * 5.0) * 0.18;
 
                 color *= _Brightness;
+
+                // 흑백: 밝기만 남기고 색을 뺀다 (_Saturation 0 = 완전 흑백, 1 = 원래 색)
+                float gray = dot(color, float3(0.299, 0.587, 0.114));
+                color = lerp(gray.xxx, color, _Saturation);
 
                 // 모서리는 어둠으로 사라진다
                 float2 e = abs(input.uv - 0.5) * 2.0;

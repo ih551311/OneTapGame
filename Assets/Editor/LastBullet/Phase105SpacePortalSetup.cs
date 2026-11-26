@@ -27,7 +27,8 @@ namespace LastBullet.EditorTools
             material.SetFloat("_Aspect", 0.625f);
             material.SetFloat("_Speed", 0.8f);
             material.SetFloat("_StarAmount", 0.75f);
-            material.SetFloat("_Brightness", 1.2f);
+            material.SetFloat("_Brightness", 1.5f);
+            material.SetFloat("_Saturation", 0f); // 2026-11-26 사용자 요청: 흑백 느낌 (색을 살리려면 1)
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
             Debug.Log("[LastBullet] 포털 면을 우주로 바꿨어요 (SpacePortal 셰이더).");
