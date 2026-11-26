@@ -6,13 +6,14 @@ using UnityEngine;
 namespace LastBullet.Drawing
 {
     // 내 프로필: 닉네임과 프로필 사진 (2026-10-31 사용자 요청). save.json에 저장된다.
-    //  - 닉네임: 옵션에서 바꾼다. 비어 있으면 기본 이름("견습 관장"), 최대 10글자.
+    //  - 닉네임: 옵션에서 바꾼다. 비어 있으면 기본 이름("닉네임"), 최대 10글자.
     //  - 프로필 사진: ① 타이틀에서 직접 그린 그림(SavedData/profile.png — 물감·종이를 쓰지 않고 작품 목록에도 들어가지 않는다)
     //                 ② 미술관에서 그린 작품 중 하나 (작품 ID만 기억한다. 그 작품을 지우면 프로필 사진도 비워진다)
     // 바뀌면 Changed가 불려서 타이틀의 프로필 카드가 새로 그려진다.
     public static class ProfileStore
     {
-        public const string DefaultNickname = "견습 관장";
+        public const string DefaultNickname = "닉네임"; // 2026-11-26 사용자 요청: 설정 안 했을 때 "견습 관장" 대신 "닉네임"
+        const string OldDefaultNickname = "견습 관장"; // 예전 기본 이름. 저장 파일에 이 이름이 남아 있어도 "설정 안 함"으로 본다
         public const int MaxNicknameLength = 10;
         public const string DrawnId = "drawn"; // 직접 그린 프로필 그림
 
@@ -27,7 +28,7 @@ namespace LastBullet.Drawing
             get
             {
                 string name = SaveManager.Data.nickname;
-                return string.IsNullOrWhiteSpace(name) ? DefaultNickname : name;
+                return string.IsNullOrWhiteSpace(name) || name == OldDefaultNickname ? DefaultNickname : name;
             }
             set
             {
