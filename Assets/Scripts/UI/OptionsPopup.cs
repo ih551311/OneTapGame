@@ -23,8 +23,25 @@ namespace LastBullet.UI
 
         [SerializeField] Button quitButton;
 
+        [Tooltip("화면 모드 단추: 누를 때마다 전체 화면 → 창 모드 크기들 순서로 바뀐다 (타이틀 옵션에만 둔다)")]
+        [SerializeField] Button screenModeButton;
+        [SerializeField] TMP_Text screenModeLabel;
+
+        [Tooltip("크레딧 단추와 창 (타이틀 옵션에만 둔다)")]
+        [SerializeField] Button creditsButton;
+        [SerializeField] CreditsPopup creditsPopup;
+
         protected override void OnFirstOpen()
         {
+            if (screenModeButton != null)
+                screenModeButton.onClick.AddListener(() =>
+                {
+                    GameSettings.ScreenMode = GameSettings.ScreenMode + 1;
+                    RefreshScreenModeLabel();
+                });
+            if (creditsButton != null && creditsPopup != null)
+                creditsButton.onClick.AddListener(creditsPopup.Open);
+
             volumeSlider.minValue = 0f;
             volumeSlider.maxValue = 1f;
             sensitivitySlider.minValue = GameSettings.MinSensitivity;
@@ -48,6 +65,13 @@ namespace LastBullet.UI
             sensitivitySlider.SetValueWithoutNotify(GameSettings.Sensitivity);
             if (nicknameInput != null)
                 nicknameInput.SetTextWithoutNotify(ProfileStore.Nickname);
+            RefreshScreenModeLabel();
+        }
+
+        void RefreshScreenModeLabel()
+        {
+            if (screenModeLabel != null)
+                screenModeLabel.text = GameSettings.ScreenModeName(GameSettings.ScreenMode);
         }
 
         // 입력 중에 창이 닫혀도 지금 쓴 이름을 적용한다
