@@ -149,3 +149,6 @@ InitTestScene*.unity*
 
 # 鍮뚮뱶 寃곌낵 (2026-11-12)
 /Builds/
+
+# 스토브 업로드용 이미지 (용량이 커서 저장소에는 올리지 않는다)
+/docs/stove/upload/
