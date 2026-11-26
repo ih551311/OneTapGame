@@ -829,3 +829,8 @@ Phase 1에서 한 일 (2026-10-29):
 - 지운 코드: `PlayerAnimator`, `UnarmedArmPose`, 캐릭터 만드는 메뉴 `Phase28PlayerCharacterSetup`·`Phase66MuseumUnarmedSetup`. `CameraZoom`은 숨길 모습이 없어 `Zoom`=1, `IsFirstPerson`=true만 남겼다(다른 스크립트가 읽음).
 - 확인(실제 플레이): 숲 — 1인칭 팔·AK47·조준점·체력·무기칸 정상, 죽으면 결과 창(쓰러졌어요) 정상. 미술관 — 정상. 콘솔 오류 0건. 못 본 것: 성 마을·사막 플레이, 실제 사격·재장전·바주카, 보스, 빌드.
 - **남은 것**: `ThirdPersonGunPose`·`ThirdPersonBazookaPose` 스크립트와 그것을 쓰는 옛 셋업 메뉴(Phase 50·51·61·62·64·65·93)는 컴파일 때문에 그대로 둠(씬에서는 쓰지 않는 죽은 코드). 캐릭터 에셋(`Assets/Models/Character`, `Assets/Animations/PlayerCharacter.controller`, `Assets/Prefabs/PlayerCharacter.prefab`)도 남겨 둠(안 쓰면 나중에 지워도 됨). `ThirdPersonCamera`는 마우스 시점 스크립트라 지우면 안 됨.
+
+## 2026-11-26 포털 면을 블랙홀 대신 우주로 (사용자 요청)
+- 새 셰이더 `Assets/Shaders/SpacePortal.shader` (보랏빛·푸른빛 성운이 천천히 흐르고, 별 4겹이 가운데에서 바깥으로 다가온다. 모서리는 어둠으로 사라짐). 적용 메뉴 `LastBullet > Phase 105 포털을 우주로 바꾸기`가 `PortalMirror.mat`의 셰이더를 이 셰이더로 바꾼다 (다시 실행해도 같음, 씬 파일은 안 건드림).
+- **아직 안 한 것**: 유니티를 켜지 않아서 셰이더 컴파일, 메뉴 실행, 화면 확인을 못 했다. 유니티가 켜지면 (1) `recompile`로 오류 확인 (2) 메뉴 실행 (3) 미술관 플레이로 포털 면 캡처 (4) 별 개수·밝기는 `PortalMirror.mat`에서 조절.
+- 블랙홀 파일(`BlackHole.shader`, `Phase103`)은 그대로 남겨 두었다.
