@@ -1,7 +1,7 @@
 ﻿# 타이틀 배경(Title_Background.png)과 로고(Title_Logo.png)를 그린다 (2026-11-27 사용자 요청: 메인화면 배경 교체, 이름 ReChroma. 같은 날 한 번 다시 그림).
 # 사용: powershell -File docs\claude\make_title_art.ps1 -OutDir Assets\UI   (이 파일은 BOM 있는 UTF-8이어야 한글 주석이 안 깨진다)
 # 배경: 버튼(나무)·액자(금색)와 어울리는 미술관 벽. 짙은 청록 벽, 위에서 떨어지는 따뜻한 조명, 아래쪽 나무 징두리 벽. 장식 없이 깔끔하게 (물감 줄은 사용자 요청으로 뺐다).
-# 로고: 따뜻한 크림색 Cooper Black 글자 + 갈색 테두리, 아래에 물감 방울 9개.
+# 로고: 따뜻한 크림색 Cooper Black 글자 + 갈색 테두리 (물감 방울은 사용자 요청으로 뺐다).
 param([string]$OutDir = "Assets\UI")
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
@@ -114,7 +114,7 @@ public static class TitleArt
 
     public static void Logo(string file)
     {
-        int W = 1200, H = 360;
+        int W = 1200, H = 270;
         string top = "ReChroma";
         Color[] dabs = {
             Color.FromArgb(239, 68, 68), Color.FromArgb(249, 115, 22), Color.FromArgb(250, 204, 21),
@@ -147,15 +147,6 @@ public static class TitleArt
                     g.FillPath(br, gp);
                 // 윤곽 안쪽 가는 선
                 using (var pen = new Pen(Color.FromArgb(120, 150, 100, 60), 3f) { LineJoin = LineJoin.Round }) g.DrawPath(pen, gp);
-            }
-            // 아래 물감 방울 9개
-            float dw = 34f, gap = 22f, total = dabs.Length * dw + (dabs.Length - 1) * gap, dx = (W - total) / 2f, dy = H - 70f;
-            for (int i = 0; i < dabs.Length; i++)
-            {
-                float cx = dx + i * (dw + gap);
-                using (var br = new SolidBrush(Color.FromArgb(58, 36, 22))) g.FillEllipse(br, cx - 4, dy - 4, dw + 8, dw + 8);
-                using (var br = new SolidBrush(dabs[i])) g.FillEllipse(br, cx, dy, dw, dw);
-                using (var br = new SolidBrush(Color.FromArgb(110, 255, 255, 255))) g.FillEllipse(br, cx + 6, dy + 5, 10, 8);
             }
             bmp.Save(file, ImageFormat.Png);
         }
