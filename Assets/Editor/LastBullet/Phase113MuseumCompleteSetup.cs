@@ -9,7 +9,7 @@ namespace LastBullet.EditorTools
 {
     // 결말을 "미술관 완성"으로 바꾼다 (2026-12-02 사용자: "미술관 완성이라고 뜨고 내가 그린 그림들 뜨게").
     //   - 결말 이야기 창(EndingPopup)을 지우고, 책상의 EndingDevice가 그림 모음 창(EndingGalleryPopup)을 바로 열게 한다.
-    //   - 그림 모음 창 제목: "미술관 완성". 책상 안내: "[F] 내 그림 보기".
+    //   - 그림 모음 창 제목: "미술관 완성!". 책상 안내: "[F] 내 그림 보기".
     //   - 9칸을 채운 순간 저절로 열리는 것은 EndingDevice 코드가 한다.
     // 먼저 Phase 94·95가 있어야 한다. 다시 눌러도 같은 결과. 메뉴: LastBullet > Phase 113 미술관 완성 창
     public static class Phase113MuseumCompleteSetup
@@ -29,7 +29,7 @@ namespace LastBullet.EditorTools
                 return;
             }
 
-            gallery.transform.Find("Panel/Title").GetComponent<TMP_Text>().text = "미술관 완성";
+            gallery.transform.Find("Panel/Title").GetComponent<TMP_Text>().text = "미술관 완성!";
             var so = new SerializedObject(device);
             so.FindProperty("popup").objectReferenceValue = gallery;
             so.FindProperty("otherPopup").objectReferenceValue = null;

@@ -31512,7 +31512,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBBF8\uC220\uAD00 \uC644\uC131"
+  m_text: "\uBBF8\uC220\uAD00 \uC644\uC131!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 353eff38bbe2cfd45ad9df703dfe3c80, type: 2}
   m_sharedMaterial: {fileID: -7178004490825261852, guid: 353eff38bbe2cfd45ad9df703dfe3c80, type: 2}
