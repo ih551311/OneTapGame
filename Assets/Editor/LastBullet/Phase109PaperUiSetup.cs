@@ -233,8 +233,9 @@ namespace LastBullet.EditorTools
                 if (lower) a *= 1.5f;
                 return new Color(0.2f, 0.18f, 0.15f, a);
             }
-            float n = Tooth(x, y) - 1f;
-            return new Color(0.985f + n, 0.98f + n, 0.965f + n, 1f);
+            // 타이틀 바탕(Backdrop)과 같은 밝기·결 (2026-12-02 사용자: "메인 씬 느낌으로 통일")
+            float v = Tooth(x, y) + 0.06f;
+            return new Color(v, v * 0.995f, v * 0.985f, 1f);
         }
 
         // 도화지 결: 잔 요철(왼쪽 위에서 빛이 비친 듯한 밝고 어두운 점) + 가는 섬유 + 아주 옅은 얼룩. 1 근처 값

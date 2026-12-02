@@ -101,9 +101,10 @@ namespace LastBullet.EditorTools
             for (int i = 0; i < order.Length; i++)
                 ((RectTransform)panel.Find(order[i])).anchoredPosition = new Vector2(0f, top - i * 140f);
             ((RectTransform)panel).sizeDelta = new Vector2(800f, home != null ? 840f : 700f);
-            var warning = panel.Find("LossWarning") as RectTransform;
-            if (warning != null && home != null)
-                warning.anchoredPosition = new Vector2(0f, -375f);
+            // "타이틀로 나가면 이번 판 재료가 사라져요" 안내는 지운다 (2026-12-02 사용자 요청)
+            var warning = panel.Find("LossWarning");
+            if (warning != null)
+                Object.DestroyImmediate(warning.gameObject);
             var tape = panel.Find("Tape");
             if (tape != null)
                 tape.SetAsLastSibling();
