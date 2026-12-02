@@ -22,7 +22,9 @@ namespace LastBullet.EditorTools
             var popup = Object.FindFirstObjectByType<LastBullet.UI.StageSelectPopup>(FindObjectsInactive.Include);
             var panel = (RectTransform)popup.transform.Find("Panel");
             panel.sizeDelta = new Vector2(900f, 700f);
-            ((RectTransform)panel.Find("Title")).anchoredPosition = new Vector2(0f, -85f);
+            var title = panel.Find("Title");
+            ((RectTransform)title).anchoredPosition = new Vector2(0f, -85f);
+            title.GetComponent<TMP_Text>().text = "이동하기"; // 2026-12-02 사용자 요청 ("어디로 갈까요?" → "이동하기")
 
             string[] maps = { "Forest", "Castle", "Desert" };
             for (int i = 0; i < maps.Length; i++)
