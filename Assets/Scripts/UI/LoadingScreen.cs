@@ -9,9 +9,9 @@ using UnityEngine.UI;
 
 namespace LastBullet.UI
 {
-    // 전투 장소로 갈 때 뜨는 로딩 화면 (2026-11-06 사용자 요청, 2026-12-02 사용자 요청으로 게임 팁 대신 내가 그린 그림들을 보여 준다).
-    //  - 맵 이름, 얻는 물감 3색(그림 아이콘 + 이름), 큰 액자에 내 그림 한 장, 아래 줄에 내가 그동안 그린 다른 그림들(최대 칸 수만큼), 불러오는 막대.
-    //  - 그림은 무작위 순서로 고른다. 작품이 없으면 큰 액자는 빈 그림, 아래 줄 대신 "아직 그린 그림이 없어요"가 나온다.
+    // 전투 장소로 갈 때 뜨는 로딩 화면 (2026-11-06 사용자 요청, 2026-12-02 사용자 요청으로 게임 팁을 지웠다).
+    //  - 맵 이름, 얻는 물감 3색(그림 아이콘 + 이름), 큰 액자에 내 그림 한 장(무작위), 불러오는 막대.
+    //  - 작품이 없으면 큰 액자에 빈 그림이 나온다.
     //  - 로딩이 순식간에 끝나도 그림을 볼 수 있게 최소 시간(minTime)은 보여 준다. 씬은 비동기로 미리 불러 두었다가 시간이 되면 넘어간다.
     //  - 그림은 Assets/UI/Loading_*.png 라서 바꿔 끼울 수 있다.
     //  - 시간이 멈춘 상태(Time.timeScale 0)에서도 돌아가도록 unscaled 시간을 쓴다.
@@ -25,10 +25,6 @@ namespace LastBullet.UI
         [SerializeField] TMP_Text mapName;
         [SerializeField] Image[] colorIcons;
         [SerializeField] TMP_Text[] colorNames;
-        [Tooltip("아래 줄의 작은 그림 칸들 (부모가 작은 액자)")]
-        [SerializeField] Image[] stripImages;
-        [Tooltip("그린 그림이 하나도 없을 때 아래 줄 자리에 나오는 글")]
-        [SerializeField] TMP_Text noPaintingText;
         [SerializeField] Image barFill;
         [SerializeField] TMP_Text loadingText;
 
@@ -153,7 +149,7 @@ namespace LastBullet.UI
                 loadingText.text = "불러오는 중...";
         }
 
-        // 내가 그린 작품들을 무작위 순서로: 첫 장은 큰 액자, 나머지는 아래 줄 칸에 (없으면 빈 그림과 안내 글)
+        // 내가 그린 작품 중 하나를 무작위로 큰 액자에 (없으면 빈 그림)
         void ShowPaintings()
         {
             foreach (var item in made)
@@ -188,14 +184,6 @@ namespace LastBullet.UI
                 paintingImage.sprite = first != null ? first : emptyPainting;
                 paintingImage.enabled = paintingImage.sprite != null;
             }
-            for (int i = 0; stripImages != null && i < stripImages.Length; i++)
-            {
-                var sprite = NextSprite();
-                stripImages[i].sprite = sprite;
-                stripImages[i].transform.parent.gameObject.SetActive(sprite != null); // 칸(작은 액자)째로 숨긴다
-            }
-            if (noPaintingText != null)
-                noPaintingText.gameObject.SetActive(list.Count == 0);
         }
     }
 }
