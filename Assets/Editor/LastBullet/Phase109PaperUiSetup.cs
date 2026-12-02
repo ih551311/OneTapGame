@@ -32,15 +32,19 @@ namespace LastBullet.EditorTools
             //   (이어서 사용자: "배경 톤을 맞춰" → 창과 HUD 판을 같은 종이 색으로. HUD만 살짝 비친다)
             var sheet = new Color(0.9f, 0.85f, 0.755f, 1f);
             var hud = new Color(0.9f, 0.85f, 0.755f, 0.95f);
-            foreach (var name in new[] { "Popup_Panel", "Loading_Frame", "Gallery_Frame", "TitleFrame", "Profile_NamePlate",
-                                         "Paint_Toolbar", "Input_Background" })
+            //   (이어서 사용자: "그냥 패널 같다, 그림 그리는 종이 재질로, 과하지 않게" → 도화지 결(Tooth). 큰 판은 384px로 그려 결이 늘어나 흐려지지 않게)
+            foreach (var name in new[] { "Popup_Panel", "Loading_Frame" })
+                Redraw(name, (x, y, w, h) => Paper(x, y, w, h) * sheet, 384);
+            foreach (var name in new[] { "Gallery_Frame", "TitleFrame", "Profile_NamePlate", "Paint_Toolbar", "Input_Background" })
                 Redraw(name, (x, y, w, h) => Paper(x, y, w, h) * sheet);
-            foreach (var name in new[] { "BagPanel", "FrameProgress_Panel", "Hud_Panel", "Hud_Name", "Hud_Photo", "Slot_Back" })
+            foreach (var name in new[] { "BagPanel", "FrameProgress_Panel", "Hud_Panel" })
+                Redraw(name, (x, y, w, h) => Paper(x, y, w, h) * hud, 384);
+            foreach (var name in new[] { "Hud_Name", "Hud_Photo", "Slot_Back" })
                 Redraw(name, (x, y, w, h) => Paper(x, y, w, h) * hud);
             Redraw("Slot_Selected", (x, y, w, h) => Outline(x, y, w, h, Paper(x, y, w, h) * hud, 3.5f, Ink));
             Redraw("Hud_Panel_L", (x, y, w, h) => HudPanelL(x, y, w, h) * hud);
             // 그림판 판은 조금 더 진한 종이, 그리는 칸은 흰 종이 + 연한 선 (그림 종이가 판과 구별되게)
-            Redraw("Paint_Panel", (x, y, w, h) => Paper(x, y, w, h) * new Color(0.9f, 0.86f, 0.78f, 1f));
+            Redraw("Paint_Panel", (x, y, w, h) => Paper(x, y, w, h) * new Color(0.9f, 0.86f, 0.78f, 1f), 384);
             Redraw("Paint_CanvasFrame", (x, y, w, h) => Outline(x, y, w, h, Paper(x, y, w, h), 3f, new Color32(0xC9, 0xC1, 0xB2, 0xFF)));
             Redraw("Gallery_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 5f, Ink));
             Redraw("Paint_Tool_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 4f, Ink));
@@ -68,6 +72,8 @@ namespace LastBullet.EditorTools
             Redraw("Slider_Handle", Dot);
             Redraw("Scrollbar_Track", (x, y, w, h) => Band(x, y, w, h, new Color32(0xE6, 0xDD, 0xCC, 0xFF), 0.42f));
             Redraw("Scrollbar_Handle", (x, y, w, h) => Band(x, y, w, h, down, 0.42f));
+            // 타이틀·로딩 바탕도 창과 같은 베이지 도화지 (사용자: "타이틀도 저런 색", 로딩 글자가 흰 바탕에 안 보임)
+            Redraw("Title_Canvas", (x, y, w, h) => Backdrop(x, y, w, h) * sheet);
             File.Copy("Assets/UI/Title_Canvas.png", "Assets/UI/Loading_Bg.png", true);
             AssetDatabase.Refresh();
 
@@ -111,7 +117,10 @@ namespace LastBullet.EditorTools
             string parent = ParentSprite(text.transform);
             bool onButton = parent != null && (parent.StartsWith("Button_") || parent.StartsWith("Paint_Button_"));
             bool onInput = parent == "Input_Background";
-            if (!onButton && !onInput && System.Array.IndexOf(OldInk, hex) < 0)
+            // 로딩 화면의 밝은 글자(맵 이름, 준비 끝, 얻는 물감)는 베이지 바탕에서 안 보이니 숯색으로 (투명도는 그대로)
+            bool loadingLight = text.GetComponentInParent<LastBullet.UI.LoadingScreen>(true) != null
+                                && text.color.r + text.color.g + text.color.b > 1.8f;
+            if (!onButton && !onInput && !loadingLight && System.Array.IndexOf(OldInk, hex) < 0)
                 return false;
             float alpha = text.color.a;
             text.color = new Color(Ink.r, Ink.g, Ink.b, onInput && text.name.Contains("Placeholder") ? 0.45f : alpha);
@@ -191,7 +200,7 @@ namespace LastBullet.EditorTools
         }
 
         // 그림을 같은 크기로 다시 그린다 (가져오기 설정·테두리 값은 손대지 않는다)
-        static void Redraw(string name, System.Func<int, int, int, int, Color> pixel)
+        static void Redraw(string name, System.Func<int, int, int, int, Color> pixel, int size = 0)
         {
             string path = $"Assets/UI/{name}.png";
             var old = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -200,7 +209,7 @@ namespace LastBullet.EditorTools
                 Debug.LogWarning($"[LastBullet] {path} 없음, 건너뜀");
                 return;
             }
-            int width = old.width, height = old.height;
+            int width = size > 0 ? size : old.width, height = size > 0 ? size : old.height;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
             var pixels = new Color[width * height];
             for (int y = 0; y < height; y++)
@@ -224,8 +233,31 @@ namespace LastBullet.EditorTools
                 if (lower) a *= 1.5f;
                 return new Color(0.2f, 0.18f, 0.15f, a);
             }
-            float n = (Hash(x, y) - 0.5f) * 0.015f + (Mathf.PerlinNoise(x * 0.06f + 3f, y * 0.06f + 8f) - 0.5f) * 0.04f; // 결 + 얼룩
+            float n = Tooth(x, y) - 1f;
             return new Color(0.985f + n, 0.98f + n, 0.965f + n, 1f);
+        }
+
+        // 도화지 결: 잔 요철(왼쪽 위에서 빛이 비친 듯한 밝고 어두운 점) + 가는 섬유 + 아주 옅은 얼룩. 1 근처 값
+        static float Tooth(int x, int y)
+        {
+            float bump(float px, float py) => Mathf.PerlinNoise(px * 0.42f + 17f, py * 0.42f + 29f);
+            float relief = (bump(x, y) - bump(x - 1.2f, y + 1.2f)) * 0.14f;   // 요철 그늘
+            float coarse = (bump(x, y) - 0.5f) * 0.025f;
+            float fiber = (Mathf.PerlinNoise(x * 0.9f + 3f, y * 0.06f) - 0.5f) * 0.012f
+                        + (Mathf.PerlinNoise(x * 0.06f + 7f, y * 0.9f) - 0.5f) * 0.012f;
+            float mottle = (Mathf.PerlinNoise(x * 0.012f + 3f, y * 0.012f + 8f) - 0.5f) * 0.035f;
+            float grain = (Hash(x, y) - 0.5f) * 0.012f;
+            return 1f + relief + coarse + fiber + mottle + grain;
+        }
+
+        // 타이틀·로딩 화면 전체 바탕: 도화지 결 + 가장자리로 갈수록 살짝 어둡게
+        static Color Backdrop(int x, int y, int w, int h)
+        {
+            float ex = Mathf.Min(x, w - 1 - x) / (float)w;
+            float ey = Mathf.Min(y, h - 1 - y) / (float)h;
+            float edge = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Min(ex * 7f, ey * 5f)));
+            float v = Tooth(x, y) - (1f - edge) * 0.06f + 0.06f; // 창 종이보다 한 단계 밝게
+            return new Color(v, v * 0.995f, v * 0.985f, 1f);
         }
 
         // 프로필 사진이 없을 때: 연한 종이 바탕 + 갈색 사람 모양 (머리 동그라미, 둥근 몸)
