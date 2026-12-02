@@ -58,6 +58,8 @@ namespace LastBullet.EditorTools
             }
             Redraw("Paint_Button_Done_Disabled", (x, y, w, h) => Stroke(x, y, w, h, off));
             Redraw("Button_Close", CloseX);
+            Redraw("Profile_Empty", ProfileEmpty);
+            Redraw("Title_Paper", EdgedPaper);
 
             Redraw("Slider_Background", (x, y, w, h) => Band(x, y, w, h, normal, 0.28f));
             Redraw("Slider_Fill", (x, y, w, h) => Band(x, y, w, h, Ink, 0.28f));
@@ -78,8 +80,17 @@ namespace LastBullet.EditorTools
                         if (Recolor(text))
                             texts++;
                     foreach (var image in root.GetComponentsInChildren<Image>(true))
-                        if (image.sprite != null && image.sprite.name == "Popup_Panel" && AddTape(image, tape))
+                    {
+                        if (image.sprite == null)
+                            continue;
+                        if (image.sprite.name == "Popup_Panel" && AddTape(image, tape))
                             tapes++;
+                        else if (System.Array.IndexOf(HudSprites, image.sprite.name) >= 0 && ParentSprite(image.transform) == null)
+                        {
+                            PinHud(image, tape);
+                            tapes++;
+                        }
+                    }
                 }
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
@@ -114,6 +125,32 @@ namespace LastBullet.EditorTools
                     return image.sprite.name;
             }
             return null;
+        }
+
+        // 화면에 늘 떠 있는 판 (재료, 액자 진행도, 프로필): 테이프로 붙이고 판마다 살짝 다르게 기울인다 (2026-12-02 사용자: "너무 심심함")
+        static readonly string[] HudSprites = { "BagPanel", "FrameProgress_Panel", "Hud_Panel", "Hud_Panel_L" };
+
+        static void PinHud(Image panel, Sprite tape)
+        {
+            var old = panel.transform.Find("Tape");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
+            int i = System.Array.IndexOf(HudSprites, panel.sprite.name);
+            float[] angles = { 1.2f, -2f, -1f, -1f };
+            float[] tapeX = { -0.3f, 0f, 0.25f, 0.25f }; // 판 가로 길이에 대한 테이프 위치
+            panel.transform.localRotation = Quaternion.Euler(0f, 0f, angles[i]);
+            var go = new GameObject("Tape", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(panel.transform, false);
+            go.transform.SetAsLastSibling();
+            var image = go.GetComponent<Image>();
+            image.sprite = tape;
+            image.raycastTarget = false;
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f + tapeX[i], 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(0f, 2f);
+            rect.sizeDelta = new Vector2(96f, 30f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? 4f : -3f);
         }
 
         // 큰 창(가로 400 이상) 위쪽 가운데에 테이프 한 장
@@ -175,6 +212,31 @@ namespace LastBullet.EditorTools
             }
             float n = (Hash(x, y) - 0.5f) * 0.015f + (Mathf.PerlinNoise(x * 0.06f + 3f, y * 0.06f + 8f) - 0.5f) * 0.04f; // 결 + 얼룩
             return new Color(0.985f + n, 0.98f + n, 0.965f + n, 1f);
+        }
+
+        // 프로필 사진이 없을 때: 연한 종이 바탕 + 갈색 사람 모양 (머리 동그라미, 둥근 몸)
+        static Color ProfileEmpty(int x, int y, int w, int h)
+        {
+            float s = w / 256f;
+            float head = Vector2.Distance(new Vector2(x, y), new Vector2(128f * s, 150f * s)) - 38f * s;
+            float bx = Mathf.Max(Mathf.Abs(x - 128f * s) - 46f * s, 0f);
+            float by = Mathf.Max(Mathf.Abs(y - 55f * s) - 20f * s, 0f);
+            float body = Mathf.Sqrt(bx * bx + by * by) - 30f * s;
+            float inside = Mathf.Clamp01(0.5f - Mathf.Min(head, body));
+            float n = (Mathf.PerlinNoise(x * 0.05f, y * 0.05f) - 0.5f) * 0.05f + (Hash(x, y) - 0.5f) * 0.02f;
+            var bg = new Color(0.92f + n, 0.885f + n, 0.81f + n, 1f);
+            var figure = new Color(0.58f + n, 0.46f + n, 0.33f + n, 1f);
+            return Color.Lerp(bg, figure, inside);
+        }
+
+        // 타이틀 프로필·액자 종이: 가장자리 선을 조금 진하게
+        static Color EdgedPaper(int x, int y, int w, int h)
+        {
+            int edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
+            if (edge == 0) return new Color(0.2f, 0.18f, 0.15f, 0.18f);
+            if (edge <= 2) return new Color(0.62f, 0.57f, 0.49f, 1f);
+            float n = (Hash(x, y) - 0.5f) * 0.015f;
+            return new Color(0.975f + n, 0.965f + n, 0.94f + n, 1f);
         }
 
         // 숯색 손그림 테두리 (선 굵기가 조금씩 흔들림)
