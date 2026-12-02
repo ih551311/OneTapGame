@@ -898,3 +898,10 @@ unFovBonus와 관련 코드 삭제). 미술관에는 **걸을 때 시점 흔들�
 - 메뉴 `LastBullet > Phase 108 타이틀을 캔버스처럼` (`Phase108TitleCanvasSetup.cs`, 다시 실행 가능). 그림 PNG는 없을 때만 만든다.
 - 배경 `Title_Canvas.png`, 제목은 TMP `Canvas/TitleText`, `Canvas/Logo`는 물감 9색 줄 `Title_Swatches.png`, 메뉴 단추 `Title_Stroke_*.png`, 종이 `Title_Paper.png` + 테이프 `Title_Tape.png`. 예전 `Title_Background.png`·`Title_Logo.png`는 안 쓴다.
 - 확인: 실행 화면 캡처, 마우스 올림 붓질 모양. 못 한 것: 그림을 건 액자 모습(지금 저장에 그림이 없어 빈 종이).
+
+## 2026-12-02 모든 창·단추를 종이 풍으로 (Phase 109, 사용자 요청 "나머지 UI도 비슷한 풍")
+
+- 메뉴 `LastBullet > Phase 109 창과 단추를 종이 풍으로` (`Phase109PaperUiSetup.cs`). 공용 PNG를 같은 크기로 다시 그리고(덮어씀), 5개 씬의 갈색·단추 글자를 숯색(#2F2D2A)으로, 넓은 창(가로 400 이상) 위에 테이프, "● 하양" 점을 연회색으로.
+- 고친 버그: 프로필 창 [그림에서 고르기]가 오류로 안 열렸다(e485eec에서 `ProfilePickerPopup`이 씬에서 빠짐). `GalleryPopup`을 복사해 `ProfilePickerPopup`(profileMode)으로 다시 연결했다.
+- 확인(캡처): 타이틀 프로필·옵션·프로필 그리기 창, 미술관 화면·장소 선택 창, 숲 전투 화면. 못 한 것: 마을·사막·일시정지·결과·그림판(미술관)·로딩 화면 캡처, 실제 마우스 조작. 무기 칸 아이콘(크림색)이 흰 칸 위에서 조금 흐리다.
+

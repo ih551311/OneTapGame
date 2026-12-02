@@ -1,0 +1,246 @@
+using System.IO;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace LastBullet.EditorTools
+{
+    // 모든 창·단추를 타이틀과 같은 "캔버스 위 종이와 붓질" 풍으로 바꾼다 (2026-12-02 사용자 요청).
+    //   창·판: 흰 종이 (가장자리에 옅은 그림자). 큰 창 위쪽에는 마스킹테이프(자식 Tape).
+    //   단추: 연한 회색 붓질 띠, 마우스를 올리면·누르면 진해진다. 닫기 단추는 숯색 붓 X.
+    //   글자: 갈색·크림색 글자를 숯색으로.
+    // 공용 PNG(Popup_Panel, Button_* 등)를 같은 크기로 다시 그린다. 9-slice 테두리 값은 그대로 둔다.
+    // 예전 그림은 git 기록에 있다. 메뉴: LastBullet > Phase 109 창과 단추를 종이 풍으로
+    public static class Phase109PaperUiSetup
+    {
+        static readonly Color Ink = new Color32(0x2F, 0x2D, 0x2A, 0xFF);
+        static readonly string[] Scenes = { "0_Title", "1_Museum", "2_Forest", "3_CastleVillage", "4_Desert" };
+
+        // 숯색으로 바꿀 예전 글자색 (갈색 계열, 단추 위 크림색, 입력칸 흰색)
+        static readonly string[] OldInk = { "332112", "4A311E", "3E2818", "404060", "4F4A55" };
+
+        [MenuItem("LastBullet/Phase 109 창과 단추를 종이 풍으로")]
+        static void Create()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+
+            foreach (var name in new[] { "Popup_Panel", "BagPanel", "FrameProgress_Panel", "Hud_Panel", "Loading_Frame",
+                                         "Slot_Back", "Gallery_Frame", "TitleFrame", "Profile_NamePlate",
+                                         "Hud_Name", "Hud_Photo", "Paint_Toolbar", "Input_Background" })
+                Redraw(name, (x, y, w, h) => Paper(x, y, w, h));
+            // 그림판 판은 캔버스 색 종이, 그리는 칸 테두리는 연한 회색 선 (흰 그림 종이가 판과 구별되게)
+            Redraw("Paint_Panel", (x, y, w, h) => Paper(x, y, w, h) * new Color(0.94f, 0.935f, 0.92f, 1f));
+            Redraw("Paint_CanvasFrame", (x, y, w, h) => Outline(x, y, w, h, Paper(x, y, w, h), 3f, new Color32(0xC9, 0xC1, 0xB2, 0xFF)));
+            Redraw("Slot_Selected", (x, y, w, h) => Outline(x, y, w, h, Paper(x, y, w, h), 3.5f, Ink));
+            Redraw("Gallery_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 5f, Ink));
+            Redraw("Paint_Tool_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 4f, Ink));
+            Redraw("Hud_Panel_L", HudPanelL);
+
+            Redraw("Button_Normal", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xE4, 0xDF, 0xD5, 0xFF)));
+            Redraw("Button_Highlighted", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xD3, 0xCC, 0xBF, 0xFF)));
+            Redraw("Button_Pressed", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xBF, 0xB6, 0xA6, 0xFF)));
+            Redraw("Button_Disabled", (x, y, w, h) => Stroke(x, y, w, h, new Color(0.93f, 0.92f, 0.89f, 0.55f)));
+            foreach (var kind in new[] { "Done", "Cancel" })
+            {
+                Redraw($"Paint_Button_{kind}_Normal", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xE4, 0xDF, 0xD5, 0xFF)));
+                Redraw($"Paint_Button_{kind}_Highlighted", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xD3, 0xCC, 0xBF, 0xFF)));
+                Redraw($"Paint_Button_{kind}_Pressed", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xBF, 0xB6, 0xA6, 0xFF)));
+            }
+            Redraw("Paint_Button_Done_Disabled", (x, y, w, h) => Stroke(x, y, w, h, new Color(0.93f, 0.92f, 0.89f, 0.55f)));
+            Redraw("Button_Close", CloseX);
+
+            Redraw("Slider_Background", (x, y, w, h) => Band(x, y, w, h, new Color32(0xD8, 0xD2, 0xC6, 0xFF), 0.28f));
+            Redraw("Slider_Fill", (x, y, w, h) => Band(x, y, w, h, Ink, 0.28f));
+            Redraw("Slider_Handle", Dot);
+            Redraw("Scrollbar_Track", (x, y, w, h) => Band(x, y, w, h, new Color32(0xEA, 0xE6, 0xDE, 0xFF), 0.42f));
+            Redraw("Scrollbar_Handle", (x, y, w, h) => Band(x, y, w, h, new Color32(0xBF, 0xB6, 0xA6, 0xFF), 0.42f));
+            File.Copy("Assets/UI/Title_Canvas.png", "Assets/UI/Loading_Bg.png", true);
+            AssetDatabase.Refresh();
+
+            var tape = ArtSlots.LoadSprite("Assets/UI/Title_Tape.png");
+            foreach (var sceneName in Scenes)
+            {
+                var scene = EditorSceneManager.OpenScene($"Assets/Scenes/{sceneName}.unity");
+                int texts = 0, tapes = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+                        if (Recolor(text))
+                            texts++;
+                    foreach (var image in root.GetComponentsInChildren<Image>(true))
+                        if (image.sprite != null && image.sprite.name == "Popup_Panel" && AddTape(image, tape))
+                            tapes++;
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log($"[LastBullet] {sceneName}: 글자 {texts}개 숯색, 테이프 {tapes}개");
+            }
+            EditorSceneManager.OpenScene("Assets/Scenes/0_Title.unity");
+        }
+
+        static bool Recolor(TMP_Text text)
+        {
+            // "얻는 물감 ● 하양"의 흰 점은 흰 종이 위에서 안 보이니 연한 회색으로
+            text.text = text.text.Replace("<color=#FFFFFF>●", "<color=#CFC8BA>●");
+            string hex = ColorUtility.ToHtmlStringRGB(text.color);
+            string parent = ParentSprite(text.transform);
+            bool onButton = parent != null && (parent.StartsWith("Button_") || parent.StartsWith("Paint_Button_"));
+            bool onInput = parent == "Input_Background";
+            if (!onButton && !onInput && System.Array.IndexOf(OldInk, hex) < 0)
+                return false;
+            float alpha = text.color.a;
+            text.color = new Color(Ink.r, Ink.g, Ink.b, onInput && text.name.Contains("Placeholder") ? 0.45f : alpha);
+            if (text.font != null && text.fontSharedMaterial != text.font.material)
+                text.fontSharedMaterial = text.font.material; // 밝은 글자용 테두리·그림자를 뺀다
+            return true;
+        }
+
+        static string ParentSprite(Transform t)
+        {
+            for (var p = t.parent; p != null; p = p.parent)
+            {
+                var image = p.GetComponent<Image>();
+                if (image != null && image.sprite != null)
+                    return image.sprite.name;
+            }
+            return null;
+        }
+
+        // 큰 창(가로 400 이상) 위쪽 가운데에 테이프 한 장
+        static bool AddTape(Image panel, Sprite tape)
+        {
+            var old = panel.transform.Find("Tape");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
+            if (((RectTransform)panel.transform).rect.width < 400f)
+                return false;
+            var go = new GameObject("Tape", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(panel.transform, false);
+            go.transform.SetAsLastSibling();
+            var image = go.GetComponent<Image>();
+            image.sprite = tape;
+            image.raycastTarget = false;
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(0f, 4f);
+            rect.sizeDelta = new Vector2(160f, 46f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, -2f);
+            return true;
+        }
+
+        // 그림을 같은 크기로 다시 그린다 (가져오기 설정·테두리 값은 손대지 않는다)
+        static void Redraw(string name, System.Func<int, int, int, int, Color> pixel)
+        {
+            string path = $"Assets/UI/{name}.png";
+            var old = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (old == null)
+            {
+                Debug.LogWarning($"[LastBullet] {path} 없음, 건너뜀");
+                return;
+            }
+            int width = old.width, height = old.height;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            var pixels = new Color[width * height];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                    pixels[y * width + x] = pixel(x, y, width, height);
+            texture.SetPixels(pixels);
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+        }
+
+        // 흰 종이: 바깥 4px은 옅은 그림자 (아래쪽이 조금 더 진함)
+        static Color Paper(int x, int y, int w, int h) => PaperAt(x, y, Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y)), y < h / 2);
+
+        static Color PaperAt(int x, int y, float edge, bool lower)
+        {
+            if (edge < 0f)
+                return Color.clear;
+            if (edge < 4f)
+            {
+                float a = 0.04f + edge * 0.045f;
+                if (lower) a *= 1.5f;
+                return new Color(0.2f, 0.18f, 0.15f, a);
+            }
+            float n = (Hash(x, y) - 0.5f) * 0.015f;
+            return new Color(0.985f + n, 0.98f + n, 0.965f + n, 1f);
+        }
+
+        // 숯색 손그림 테두리 (선 굵기가 조금씩 흔들림)
+        static Color Outline(int x, int y, int w, int h, Color inside, float width, Color line)
+        {
+            float edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
+            float wobble = width * (0.85f + Mathf.PerlinNoise(x * 0.15f, y * 0.15f) * 0.3f);
+            if (edge >= wobble)
+                return inside;
+            return new Color(line.r, line.g, line.b, Mathf.Clamp01((wobble - edge) * 1.5f));
+        }
+
+        // L자 판 (전투 화면 왼쪽 아래 정보 판): 왼쪽 높은 칸 + 아래 넓은 칸
+        static Color HudPanelL(int x, int y, int w, int h)
+        {
+            float tall = Mathf.Min(Mathf.Min(x, 180 - x), Mathf.Min(y, h - 1 - y));
+            float wide = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, 112 - y));
+            return PaperAt(x, y, Mathf.Max(tall, wide), y < 60);
+        }
+
+        // 가로 붓질 띠: 양 끝은 둥글게 가늘어지고 위아래 가장자리가 거칠다
+        static Color Stroke(int x, int y, int w, int h, Color color)
+        {
+            float u = x / (float)(w - 1);
+            float v = (y - h * 0.48f) / (h * 0.38f);
+            float ends = Mathf.Min(Mathf.Clamp01(u / 0.22f), Mathf.Clamp01((1f - u) / 0.22f));
+            float rough = (Mathf.PerlinNoise(u * 6f, v > 0 ? 2f : 6f) - 0.5f) * 0.22f;
+            float limit = Mathf.Sqrt(ends) * (1f + rough);
+            if (Mathf.Abs(v) > limit)
+                return Color.clear;
+            float shade = 1f + (Mathf.PerlinNoise(v * 7f, 1f) - 0.5f) * 0.06f;
+            return new Color(color.r * shade, color.g * shade, color.b * shade, color.a * Mathf.Clamp01((limit - Mathf.Abs(v)) * 6f));
+        }
+
+        // 슬라이더·스크롤 막대: 가운데 가로 띠
+        static Color Band(int x, int y, int w, int h, Color color, float halfHeight)
+        {
+            float v = Mathf.Abs(y - (h - 1) * 0.5f) / (h * halfHeight);
+            float rough = (Mathf.PerlinNoise(x * 0.2f, y > h / 2 ? 2f : 6f) - 0.5f) * 0.2f;
+            float limit = 1f + rough;
+            if (v > limit)
+                return Color.clear;
+            return new Color(color.r, color.g, color.b, color.a * Mathf.Clamp01((limit - v) * 4f));
+        }
+
+        // 슬라이더 손잡이: 숯색 동그라미
+        static Color Dot(int x, int y, int w, int h)
+        {
+            float r = Vector2.Distance(new Vector2(x, y), new Vector2((w - 1) * 0.5f, (h - 1) * 0.5f));
+            float radius = w * 0.3f;
+            return new Color(Ink.r, Ink.g, Ink.b, Mathf.Clamp01(radius - r + 0.5f));
+        }
+
+        // 닫기: 숯색 붓으로 그은 X
+        static Color CloseX(int x, int y, int w, int h)
+        {
+            var p = new Vector2(x - (w - 1) * 0.5f, y - (h - 1) * 0.5f);
+            float reach = w * 0.3f;
+            float d1 = Mathf.Abs(p.x - p.y) / 1.414f;
+            float d2 = Mathf.Abs(p.x + p.y) / 1.414f;
+            float along1 = Mathf.Abs(p.x + p.y) / 1.414f;
+            float along2 = Mathf.Abs(p.x - p.y) / 1.414f;
+            float a1 = along1 < reach ? Mathf.Clamp01(3.6f - along1 / reach * 1.2f - d1 + 0.5f) : 0f;
+            float a2 = along2 < reach ? Mathf.Clamp01(3.6f - along2 / reach * 1.2f - d2 + 0.5f) : 0f;
+            float a = Mathf.Max(a1, a2);
+            return new Color(Ink.r, Ink.g, Ink.b, a);
+        }
+
+        static float Hash(int x, int y)
+        {
+            uint h = (uint)(x * 374761393 + y * 668265263);
+            h = (h ^ (h >> 13)) * 1274126177u;
+            return (h ^ (h >> 16)) / 4294967295f;
+        }
+    }
+}
