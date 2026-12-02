@@ -90,7 +90,7 @@ namespace LastBullet.EditorTools
             steps.Add(("diary", diary.GetComponent<PopupBase>(), desk.transform.position + new Vector3(2f, 0f, 0f),
                 "이번에는 할아버지의 일기장으로 가 보세요", TutorialGuide.StartCondition.Always));
             AddDeviceStep(steps, "map", "StageMap", "지도 탁자에서 거울 너머로 갈 곳을 골라 보세요", TutorialGuide.StartCondition.Always);
-            AddDeviceStep(steps, "craft", "PaperCraftTable", "종이조각이 모였어요. 작업대에서 그림 종이를 만들어 보세요", TutorialGuide.StartCondition.HasScrapsForPaper);
+            AddDeviceStep(steps, "craft", "PaperCraftTable", "종이조각이 모였어요. 종이 합성대에서 그림 종이를 만들어 보세요", TutorialGuide.StartCondition.HasScrapsForPaper);
             AddDeviceStep(steps, "paint", "PaintWorkbench", "이젤에서 그림을 그려 보세요", TutorialGuide.StartCondition.HasPaper);
             var galleryManager = Object.FindFirstObjectByType<GalleryManager>();
             var frame5 = GameObject.Find("PictureFrame_05");

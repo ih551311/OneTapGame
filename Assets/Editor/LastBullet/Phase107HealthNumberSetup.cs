@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace LastBullet.EditorTools
 {
-    // 전투 맵 체력바 위에 숫자 "80 / 80"을 넣는다 (2026-12-02: 물감 강화로 최대 체력이 80~130으로 바뀌어서 숫자로도 보여 준다).
+    // 전투 맵 체력바 위에 숫자 "100 / 100"을 넣는다 (2026-12-02).
     //   HudProfile/HealthBar/HpText — 닉네임 글자(Nickname)를 복사해 글꼴을 맞추고, 체력바 가운데에 흰 글자로 놓는다.
     // 다시 실행하면 새로 만든다. 메뉴: LastBullet > Phase 107 체력 숫자 넣기
     public static class Phase107HealthNumberSetup

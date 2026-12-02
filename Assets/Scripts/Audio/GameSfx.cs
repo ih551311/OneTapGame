@@ -12,7 +12,7 @@ namespace LastBullet.Audio
         // 2026-12-02 사용자 요청: 에셋 RPG Essentials Sound Effects(Leohpaz)의 소리를 쓴다.
         // 종류 이름과 같은 파일(Assets/Resources/Sfx/<이름>.wav)이 있으면 그 소리를, 없으면 아래 Build가 만든 소리를 낸다.
         // 소리를 바꾸려면 그 폴더의 wav 파일을 같은 이름으로 덮어쓴다.
-        public enum Kind { Pickup, Hurt, Down, Craft, Done, Hang, Upgrade, Pause, Unpause, Portal }
+        public enum Kind { Pickup, Hurt, Down, Craft, Done, Hang, Pause, Unpause, Portal }
 
         const int Rate = 44100;
 

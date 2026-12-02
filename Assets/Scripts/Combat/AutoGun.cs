@@ -187,7 +187,7 @@ namespace LastBullet.Combat
                 var hitbox = muzzleHit.collider.GetComponent<Hitbox>();
                 if (hitbox != null)
                 {
-                    hitbox.TakeHit(damage * LastBullet.Inventory.Upgrades.DamageMultiplier, headshotMultiplier, impact); // 물감 강화 배율
+                    hitbox.TakeHit(damage, headshotMultiplier, impact);
                 }
             }
 

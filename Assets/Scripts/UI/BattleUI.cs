@@ -18,7 +18,7 @@ namespace LastBullet.UI
         [Tooltip("힐로 늘어난 만큼을 다른 색으로 보여 주는 Filled(Horizontal) 이미지. 체력바 채움(Fill) 바로 뒤에 놓는다. 없어도 된다")]
         [SerializeField] Image healGainFill;
 
-        [Tooltip("체력바 위의 숫자 \"80 / 80\" (물감 강화로 최대 체력이 바뀌어서 숫자로도 보여 준다). 없어도 된다")]
+        [Tooltip("체력바 위의 숫자 \"80 / 80\". 없어도 된다")]
         [SerializeField] TMPro.TMP_Text hpText;
 
         [Tooltip("늘어난 만큼을 다른 색으로 보여 주는 시간 (초)")]

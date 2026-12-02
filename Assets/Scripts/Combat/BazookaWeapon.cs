@@ -288,7 +288,7 @@ namespace LastBullet.Combat
                 var enemy = pair.Key;
                 if (enemy.IsDead)
                     continue;
-                enemy.ApplyDamage(damage * scale * LastBullet.Inventory.Upgrades.DamageMultiplier, false, enemy.transform.position + Vector3.up * 1.2f);
+                enemy.ApplyDamage(damage * scale, false, enemy.transform.position + Vector3.up * 1.2f);
                 hitCount++;
                 bool killed = enemy.IsDead;
                 if (killed)
