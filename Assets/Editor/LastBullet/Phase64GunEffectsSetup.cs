@@ -337,12 +337,13 @@ namespace LastBullet.EditorTools
             // 몸에 맞음: 짧은 "틱" (잡음 + 700Hz)
             WriteWav("Assets/Audio/Combat/Hit_Body.wav", Rate, 0.07f, t =>
                 (float)(Noise(random) * System.Math.Exp(-t * 70) * 0.5 + System.Math.Sin(2 * System.Math.PI * 700 * t) * System.Math.Exp(-t * 55) * 0.6));
-            // 머리(크리티컬): 높은 "딩" (1900Hz + 2850Hz 종소리)
-            WriteWav("Assets/Audio/Combat/Hit_Crit.wav", Rate, 0.25f, t =>
-                (float)(System.Math.Sin(2 * System.Math.PI * 1900 * t) * System.Math.Exp(-t * 16) * 0.6
-                      + System.Math.Sin(2 * System.Math.PI * 2850 * t) * System.Math.Exp(-t * 22) * 0.35
-                      + Noise(random) * System.Math.Exp(-t * 120) * 0.4));
-            // 처치: 낮은 "퍽" (내려가는 160Hz + 짧은 잡음 + 1200Hz 꼬리)
+            // 머리 맞은 소리 (2026-12-02 사용자: 별로다 → 길게 울리는 높은 "딩"을 짧고 낮은 "탁"으로)
+            WriteWav("Assets/Audio/Combat/Hit_Crit.wav", Rate, 0.11f, t =>
+                (float)(System.Math.Sin(2 * System.Math.PI * (1250 - 2500 * t) * t) * System.Math.Exp(-t * 55) * 0.6
+                      + System.Math.Sin(2 * System.Math.PI * 2 * (1250 - 2500 * t) * t) * System.Math.Exp(-t * 90) * 0.2
+                      + System.Math.Sin(2 * System.Math.PI * 240 * t) * System.Math.Exp(-t * 40) * 0.35
+                      + Noise(random) * System.Math.Exp(-t * 220) * 0.5));
+            // 처치: 낮은 "퍽" (지금 게임은 에셋 소리로 덮어썼다. Credits.txt 참고)
             WriteWav("Assets/Audio/Combat/Hit_Kill.wav", Rate, 0.32f, t =>
                 (float)(System.Math.Sin(2 * System.Math.PI * (180 - System.Math.Min(t, 0.2) * 280) * t) * System.Math.Exp(-t * 12) * 0.8
                       + Noise(random) * System.Math.Exp(-t * 45) * 0.45

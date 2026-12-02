@@ -60,6 +60,15 @@ namespace LastBullet.Player
             look = GetComponent<ThirdPersonCamera>();
         }
 
+        // 조작이 막힐 때(창이 열림, 사망) 멈춘다. 이걸 안 하면 걷다가 창을 열었을 때 마지막 속도가 남아서
+        // 시점 흔들림·총 흔들림·발소리가 창이 떠 있는 내내 계속된다 (다른 스크립트들이 controller.velocity를 읽는다).
+        void OnDisable()
+        {
+            if (controller != null && controller.enabled && gameObject.activeInHierarchy)
+                controller.Move(Vector3.zero);
+            IsRunning = false;
+        }
+
         void Update()
         {
             var keyboard = Keyboard.current;

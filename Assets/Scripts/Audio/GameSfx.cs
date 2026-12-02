@@ -9,7 +9,10 @@ namespace LastBullet.Audio
     // 소리를 바꾸고 싶으면 아래 Build 함수의 주파수·길이를 고치거나, 그 자리에 Assets/Audio 의 파일을 불러 쓰도록 바꾼다.
     public static class GameSfx
     {
-        public enum Kind { Pickup, Hurt, Down, Craft, Done, Hang }
+        // 2026-12-02 사용자 요청: 에셋 RPG Essentials Sound Effects(Leohpaz)의 소리를 쓴다.
+        // 종류 이름과 같은 파일(Assets/Resources/Sfx/<이름>.wav)이 있으면 그 소리를, 없으면 아래 Build가 만든 소리를 낸다.
+        // 소리를 바꾸려면 그 폴더의 wav 파일을 같은 이름으로 덮어쓴다.
+        public enum Kind { Pickup, Hurt, Down, Craft, Done, Hang, Upgrade, Pause, Unpause, Portal }
 
         const int Rate = 44100;
 
@@ -36,7 +39,9 @@ namespace LastBullet.Audio
             }
             if (!clips.TryGetValue(kind, out var clip) || clip == null)
             {
-                clip = Build(kind);
+                clip = Resources.Load<AudioClip>("Sfx/" + kind);
+                if (clip == null)
+                    clip = Build(kind);
                 clips[kind] = clip;
             }
             source.pitch = Random.Range(0.95f, 1.05f);

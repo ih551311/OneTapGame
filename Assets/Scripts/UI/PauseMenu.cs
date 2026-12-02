@@ -92,10 +92,12 @@ namespace LastBullet.UI
             if (playerLock != null)
                 playerLock.SetLocked(true);
             Time.timeScale = 0f;
+            LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Pause);
         }
 
         void Resume()
         {
+            LastBullet.Audio.GameSfx.Play(LastBullet.Audio.GameSfx.Kind.Unpause);
             Time.timeScale = 1f;
             window.SetActive(false);
             if (playerLock != null)

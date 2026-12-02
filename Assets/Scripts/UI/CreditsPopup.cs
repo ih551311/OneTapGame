@@ -29,6 +29,7 @@ namespace LastBullet.UI
             "Free UI Click Sound Pack - SwishSwoosh\n" +
             "HALFTONE SFX Pack LITE - VOiD1 Gaming\n" +
             "Footstep (Snow and Grass) - MGWSoundDesign\n" +
+            "RPG Essentials Sound Effects - Leohpaz\n" +
             "FREE Adventure RPG Fantasy Game Music Pack - Cheryl Mcc Music\n" +
             "Sci-Fi Music Pack 1 - pdkmusic\n\n" +
             "<b>글꼴</b>\n" +

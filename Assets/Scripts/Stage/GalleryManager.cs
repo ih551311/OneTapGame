@@ -73,7 +73,7 @@ namespace LastBullet.Stage
 
         void RefreshProgress()
         {
-            progressCount.text = $"{GalleryStore.DistinctCount()} / {GalleryStore.SlotCount}";
+            progressCount.text = $"액자 {GalleryStore.DistinctCount()} / {GalleryStore.SlotCount}";
         }
     }
 }

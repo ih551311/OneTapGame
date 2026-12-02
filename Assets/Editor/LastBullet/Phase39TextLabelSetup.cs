@@ -79,7 +79,7 @@ namespace LastBullet.EditorTools
             ["Gallery_DeleteConfirm_Message"] = ("이 그림을 지울까요?\n지운 그림은 되살릴 수 없어요.", Style.Outline),
             ["Pause_LossWarning"] = ("타이틀로 나가면 이번 판 재료가 사라져요", Style.Outline),
             ["Profile_Hint"] = ("눌러서 프로필 바꾸기", Style.Outline),
-            ["Toast_PaintFull"] = ("가득 참!", Style.Yellow),
+            ["Toast_PaintFull"] = ("가득 참", Style.Yellow),
             // 그림판 (밝은 판 위의 어두운 글씨)
             ["Paint_Label_Cancel"] = ("취소", Style.Dark),
             ["Paint_Label_Continue"] = ("계속 그리기", Style.Dark),

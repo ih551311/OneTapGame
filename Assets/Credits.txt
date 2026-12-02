@@ -16,6 +16,7 @@ Free Weapon Sound Effects 1.1.0 | SoundLab_1 | Unity Asset Store (Free Weapon So
 Free UI Click Sound Pack 1.0 | SwishSwoosh | Unity Asset Store (Free UI Click Sound Pack, 무료) | Standard Unity Asset Store EULA | 마우스 클릭 소리 (Assets/Free UI Click Sound Effects Pack/AUDIO/Wooden: Thin_1, Thin_2, Select_1 세 개만 남김. 나머지 100여 개는 Package Manager에서 다시 가져올 수 있음)
 HALFTONE SFX Pack LITE 1.0 | VOiD1 Gaming | Unity Asset Store (HALFTONE Sound Effects Pack LITE, 무료) | Standard Unity Asset Store EULA | 걷기·달리기 발소리, 점프, 착지, 회피 소리 (Assets/VOiD1 Gaming - HALFTONE SFX PACK LITE, Gameplay/3. Movement만 가져옴). [확인됨] Asset Store 목록에서 무료(FREE)·Standard EULA·1.0·2021-02-22로 확인 (itch.io에서도 무료 배포: https://void1gaming.itch.io/halftone-sound-effects-pack-lite)
 Footstep(Snow and Grass) 1.0 | MGWSoundDesign | Unity Asset Store (Footstep(Snow and Grass), 무료) | Standard Unity Asset Store EULA | 걷기·달리기 발소리: 풀밭 한 걸음 소리 30개 중 8개를 모노·짧게·크게 다듬어 사용 (Assets/Audio/Footsteps/footstep_01~08.wav). 원본 패키지 전체는 프로젝트에 가져오지 않았고 Package Manager에서 다시 받을 수 있음
+RPG Essentials Sound Effects - FREE! 1.0 | Leohpaz | Unity Asset Store (무료) | Standard Unity Asset Store EULA | 효과음 (2026-12-02). 같은 이름으로 복사해 사용: Assets/Resources/Sfx/(Pickup 물감 줍기, Hurt 맞음, Down 쓰러짐, Craft 종이 만들기, Done 그림 완성, Hang 액자 걸기, Upgrade 강화(Confirm), Pause·Unpause 일시정지, Portal 맵 이동), Assets/Audio/Combat/(Enemy_Death, Hit_Kill, Boss_Slam, Bazooka_Boom, Skill_Splat). 원본은 Assets/Leohpaz
 (사막 모래 발소리 sand_01~06과 미술관 나무 바닥 발소리 wood_01~06은 쓸 수 있는 에셋이 없어 이 프로젝트에서 코드로 만든 임시 소리다: Assets/Audio/Footsteps. 출처 표기 불필요)
 FREE Adventure RPG Fantasy Game Music Pack 1.0 | Cheryl Mcc Music | Unity Asset Store (FREE Adventure RPG Fantasy Game Music Pack, 무료) | Standard Unity Asset Store EULA | 배경음악: 타이틀 Happy Clouds, 미술관 Harping On (LOOP 버전 두 곡만 GitHub에 올림. 나머지 곡은 프로젝트에는 있지만 .gitignore로 제외)
 Character Model 2.0 (JellyFishGirl / Kurage) | 제작자: masatomo (에셋 ReadMe의 연락처 blur_masatomo@yahoo.co.jp와 claude.ai 프로젝트 기록에 따름. [미확인] 2026-11-05 웹 검색으로는 에셋 스토어 페이지를 못 찾아 게시자 이름을 다시 확인하지 못함. Asset Store 구매 기록(My Assets)에서 확인 필요) | Unity Asset Store (Character Model 2.0, 무료) | Standard Unity Asset Store EULA | 주인공 플레이어 모델과 동작 5개(대기·걷기·달리기·사격·피격) (Assets/Models/Character). 원본에서 데모 씬·반사 프로브·샘플 스크립트·안 쓰는 동작 11개·스페큘러 그림을 지움. 재질은 URP로 변환하고 그림은 1024로 줄여 가져옴. 데모 스크립트 Move.cs의 using 누락 오류는 지우기 전에 고쳤음
@@ -32,7 +33,7 @@ Low Poly Weapons VOL.1 1.0 | Simon Mercuzot | Unity Asset Store (Low Poly Weapon
 - BULIT.fbx는 2026-11-05 한 발 탄환 정리 뒤 게임에서 쓰지 않는 보관용이다.
 
 이 프로젝트에서 코드로 만든 임시 그림·소리 (출처 표기 불필요)
-- 소리: Assets/Audio/Footsteps의 sand_*·wood_*, Assets/Audio/Heal/heal_*, Assets/Audio/Jump/rustle_*, Assets/Audio/Combat/Hit_Body·Hit_Crit·Hit_Kill
+- 소리: Assets/Audio/Footsteps의 sand_*·wood_*, Assets/Audio/Heal/heal_*, Assets/Audio/Jump/rustle_*, Assets/Audio/Combat/Hit_Body·Hit_Crit
 - 그림: Assets/Effects/MuzzleFlash.png, DeathPop.png, Assets/UI의 HitMarker·EnemyBar_Back·EnemyBar_Fill·Weapon_Icon 등 임시 UI 그림, Assets/Textures/Heal_Sparkle.png
 
 아직 사용자가 확인할 것

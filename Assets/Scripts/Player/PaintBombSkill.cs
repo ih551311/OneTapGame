@@ -15,7 +15,7 @@ namespace LastBullet.Player
     //  - 조준점이 가리키는 곳으로 물감 덩어리를 포물선으로 던져 터뜨린다 (최대 45m).
     //  - 터진 자리에 반지름 5m 물감 구역이 6초 동안 남는다 (PaintPuddle): 안에 있는 적은 속도가 45%로 느려지고 0.5초마다 4 피해를 입는다. 터지는 순간 근처 적에게 12 피해.
     //  - 색은 그 맵의 물감 3색을 돌아가며 쓴다 (숲 빨강·주황·노랑 …). 터지는 모습은 적 처치 때의 물감 방울(PaintBurst)을 쓴다.
-    //  - 쿨다운 15초. 메뉴·팝업·일시정지·사망 중에는 못 쓴다 (마우스가 풀려 있으면 안 됨). 미술관에서는 붙이지 않는다.
+    //  - 쿨다운 17~12초 (물감 강화, Upgrades.BombCooldown). 메뉴·팝업·일시정지·사망 중에는 못 쓴다 (마우스가 풀려 있으면 안 됨). 미술관에서는 붙이지 않는다.
     //  - 쿨다운 표시는 SkillCooldownUI가 이 컴포넌트를 읽어 보여 준다.
     // 붙일 곳: 전투 맵의 Player (메뉴 LastBullet > Phase 92 물감 폭탄 스킬 만들기)
     public class PaintBombSkill : MonoBehaviour
@@ -61,6 +61,7 @@ namespace LastBullet.Player
         void Awake()
         {
             health = GetComponent<PlayerHealth>();
+            cooldown = Upgrades.BombCooldown; // 물감 강화 단계에 따라 17~12초 (인스펙터 값은 쓰지 않는다)
         }
 
         void Update()

@@ -23,6 +23,9 @@ namespace LastBullet.Core
         // ProfileStore가 읽고 쓴다.
         public string nickname = "";
         public string profilePicture = "";
+
+        // 물감 강화 단계 0~5 (2026-12-02, 규칙은 Inventory/Upgrades.cs). 옛 저장 파일에는 없어서 0으로 읽힌다.
+        public int upgradeGun, upgradeHealth, upgradeBomb;
     }
 
     // 물감 9색 양. JSON에서 "red": 350 처럼 보이도록 색마다 칸을 둔다.

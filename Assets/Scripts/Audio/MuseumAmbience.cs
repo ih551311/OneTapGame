@@ -30,7 +30,6 @@ namespace LastBullet.Audio
         [Tooltip("삐걱 소리가 나는 곳이 플레이어에서 떨어진 거리 (m, 최소~최대)")]
         [SerializeField] Vector2 creakDistance = new Vector2(4f, 9f);
 
-        int lastSecond = -1;
         float nextCreakTime;
         Transform player;
 
@@ -46,21 +45,7 @@ namespace LastBullet.Audio
         {
             if (Time.timeScale <= 0f)
                 return; // 일시정지 중에는 조용히
-            UpdateClock();
-            UpdateCreak();
-        }
-
-        void UpdateClock()
-        {
-            if (clock == null || clockSource == null)
-                return;
-            int second = clock.Second;
-            if (second < 0 || second == lastSecond)
-                return;
-            lastSecond = second;
-            var clip = second % 2 == 0 ? tick : tock;
-            if (clip != null)
-                clockSource.PlayOneShot(clip, clockVolume);
+            UpdateCreak(); // 벽시계 똑딱 소리는 2026-12-02 사용자 요청으로 없앴다 (시계 바늘은 그대로 돈다. 위의 시계 칸들은 만들기 메뉴가 채우는 자리라 남겨 둔다)
         }
 
         void UpdateCreak()
