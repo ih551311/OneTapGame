@@ -23,6 +23,10 @@ namespace LastBullet.UI
         [SerializeField] Button resumeButton;
         [SerializeField] Button titleButton;
 
+        [Tooltip("[설정] 단추와 옵션 창 (2026-12-02: 모든 씬에서 ESC로 설정을 연다)")]
+        [SerializeField] Button optionsButton;
+        [SerializeField] PopupBase optionsPopup;
+
         [Tooltip("[미술관으로 귀환] 버튼. 전투 씬에서만 둔다 (미술관의 일시정지 창에는 없다). 비우면 없는 것으로 본다")]
         [SerializeField] Button homeButton;
 
@@ -53,6 +57,8 @@ namespace LastBullet.UI
             titleButton.onClick.AddListener(GoToTitle);
             if (homeButton != null)
                 homeButton.onClick.AddListener(GoHome);
+            if (optionsButton != null && optionsPopup != null)
+                optionsButton.onClick.AddListener(optionsPopup.Open);
             if (lossWarning != null)
                 lossWarning.SetActive(losesRunBag);
             window.SetActive(false);
@@ -66,7 +72,10 @@ namespace LastBullet.UI
                 return; // 결과 창이 떠 있을 때는 [미술관으로]로만 나간다
 
             if (IsOpen)
-                Resume();
+            {
+                if (!popupWasOpen) // 설정 창이 떠 있으면 ESC는 설정 창만 닫는다
+                    Resume();
+            }
             else if (!popupWasOpen && (playerHealth == null || !playerHealth.IsDead))
                 Pause();
         }
@@ -74,6 +83,9 @@ namespace LastBullet.UI
         void LateUpdate()
         {
             popupWasOpen = AnyPopupOpen();
+            // 설정 창을 닫으면 팝업이 조작 잠금을 풀어 버리므로, 일시정지 중에는 다시 잠근다
+            if (IsOpen && playerLock != null && !playerLock.IsLocked)
+                playerLock.SetLocked(true);
         }
 
         bool AnyPopupOpen()

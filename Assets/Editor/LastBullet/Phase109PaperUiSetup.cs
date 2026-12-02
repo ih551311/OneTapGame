@@ -29,8 +29,9 @@ namespace LastBullet.EditorTools
 
             // 종이 색 (2026-12-02 사용자: "너무 하얗다, 맵이랑 따로 논다"):
             //   창 = 살짝 누런 미색 종이, 화면에 늘 떠 있는 판(HUD) = 더 누렇고 어두운 오래된 종이 (어두운 미술관·숲 위에서 튀지 않게)
-            var sheet = new Color(0.95f, 0.915f, 0.85f, 1f);
-            var hud = new Color(0.84f, 0.78f, 0.67f, 0.94f);
+            //   (이어서 사용자: "배경 톤을 맞춰" → 창과 HUD 판을 같은 종이 색으로. HUD만 살짝 비친다)
+            var sheet = new Color(0.9f, 0.85f, 0.755f, 1f);
+            var hud = new Color(0.9f, 0.85f, 0.755f, 0.95f);
             foreach (var name in new[] { "Popup_Panel", "Loading_Frame", "Gallery_Frame", "TitleFrame", "Profile_NamePlate",
                                          "Paint_Toolbar", "Input_Background" })
                 Redraw(name, (x, y, w, h) => Paper(x, y, w, h) * sheet);
@@ -44,7 +45,7 @@ namespace LastBullet.EditorTools
             Redraw("Gallery_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 5f, Ink));
             Redraw("Paint_Tool_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 4f, Ink));
 
-            Color normal = new Color32(0xDD, 0xD2, 0xBE, 0xFF), over = new Color32(0xCC, 0xBE, 0xA6, 0xFF), down = new Color32(0xB6, 0xA6, 0x8B, 0xFF);
+            Color normal = new Color32(0xC7, 0xB8, 0x9C, 0xFF), over = new Color32(0xB4, 0xA3, 0x84, 0xFF), down = new Color32(0x9E, 0x8C, 0x6D, 0xFF);
             var off = new Color(0.9f, 0.87f, 0.8f, 0.55f);
             Redraw("Button_Normal", (x, y, w, h) => Stroke(x, y, w, h, normal));
             Redraw("Button_Highlighted", (x, y, w, h) => Stroke(x, y, w, h, over));
@@ -132,25 +133,35 @@ namespace LastBullet.EditorTools
 
         static void PinHud(Image panel, Sprite tape)
         {
-            var old = panel.transform.Find("Tape");
-            if (old != null)
-                Object.DestroyImmediate(old.gameObject);
+            foreach (var name in new[] { "Tape", "Tape2" })
+            {
+                var old = panel.transform.Find(name);
+                if (old != null)
+                    Object.DestroyImmediate(old.gameObject);
+            }
             int i = System.Array.IndexOf(HudSprites, panel.sprite.name);
             float[] angles = { 1.2f, -2f, -1f, -1f };
-            float[] tapeX = { -0.3f, 0f, 0.25f, 0.25f }; // 판 가로 길이에 대한 테이프 위치
+            float[] tapeX = { -0.3f, 0f, 0.25f, -0.3f }; // 판 가로 길이에 대한 테이프 위치 (L자 판은 높은 왼쪽 칸 위)
             panel.transform.localRotation = Quaternion.Euler(0f, 0f, angles[i]);
-            var go = new GameObject("Tape", typeof(RectTransform), typeof(Image));
+            AddHudTape(panel, tape, "Tape", tapeX[i], i % 2 == 0 ? 4f : -3f);
+            if (i == 0) // 넓은 재료 판은 오른쪽에도 한 장
+                AddHudTape(panel, tape, "Tape2", 0.3f, -5f);
+        }
+
+        static void AddHudTape(Image panel, Sprite tape, string name, float x, float angle)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(panel.transform, false);
             go.transform.SetAsLastSibling();
             var image = go.GetComponent<Image>();
             image.sprite = tape;
             image.raycastTarget = false;
             var rect = (RectTransform)go.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f + tapeX[i], 1f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f + x, 1f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = new Vector2(0f, 2f);
             rect.sizeDelta = new Vector2(96f, 30f);
-            rect.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? 4f : -3f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
         // 큰 창(가로 400 이상) 위쪽 가운데에 테이프 한 장
