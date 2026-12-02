@@ -926,5 +926,8 @@ unFovBonus와 관련 코드 삭제). 미술관에는 **걸을 때 시점 흔들�
 - `Phase99TutorialGuideSetup`도 지도 탁자부터 4단계만 만든다. 예전 메뉴 Phase 74·76·100(이야기 안내판·일기장·편지함)은 다시 누르면 이야기가 돌아오니 누르지 않는다.
 - 이어서(사용자: "미술관 완성이라고 뜨고 내가 그린 그림들 뜨게"): 메뉴 `LastBullet > Phase 113 미술관 완성 창`. 결말 이야기 창(EndingPopup)을 지우고 `EndingDevice`가 그림 모음 창(`EndingGalleryPopup`, 제목 "미술관 완성!")을 연다. 9번째 액자를 채운 순간(액자 창이 닫히면) 저절로 한 번 열리고, 그 뒤에는 책상 앞 "[F] 내 그림 보기". `Assets/UI/0_EndingPages.txt`는 이제 안 쓴다.
 - 확인: 창을 직접 열어 캡처(제목·그림·다시하기). 못 한 것: 실제로 9칸을 채워 저절로 열리는 순간 (저장을 건드리지 않으려고).
+- 사용자 요청으로 그림 초기화: 작품 10장·액자 9칸을 지움 (백업 `%USERPROFILE%\AppData\LocalLow\hsam\ReChroma\SavedData_backup_paintings_20261202`). 종이·물감·프로필은 그대로.
+- 이어서(사용자: "Tab에 내 그림들 뜨게"): 메뉴 `LastBullet > Phase 114 Tab으로 내 그림 보기`. 미술관 씬 맨 위 `GalleryHotkey`(`Assets/Scripts/UI/GalleryHotkey.cs`)가 Tab으로 `Canvas/GalleryPopup`(보기 전용 "내 그림", 누르면 크게 보기)을 여닫는다. 다른 창이 열려 있거나 일시정지 중이면 열지 않는다. 미술관에서만 (전투 중에는 적이 계속 움직여서 뺌).
+- 확인: 재생 중 Tab 입력을 넣어 열림·닫힘 확인, 캡처. (MCP의 키 흉내는 에디터가 뒤에 있으면 안 먹어서 InputSystem에 직접 넣어 확인). 못 한 것: 도움말 창에 Tab 안내 추가.
 - 확인: 미술관 재생, 콘솔 오류 없음, 길 안내 단계 map·craft·paint·frame. 못 한 것: 새로 시작했을 때 길 안내 화면 (이미 그림을 걸어서 안내가 안 뜸).
 
