@@ -1,5 +1,3 @@
-using System.IO;
-using LastBullet.Audio;
 using LastBullet.Stage;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -8,33 +6,17 @@ using UnityEngine.Rendering;
 
 namespace LastBullet.EditorTools
 {
-    // 미술관 벽시계와 작은 소리를 만든다 (2026-11-05 사용자 요청).
+    // 미술관 벽시계를 만든다 (2026-11-05 사용자 요청. 시계 똑딱·바닥 삐걱 소리는 2026-12-02 사용자 요청으로 없앴다).
     //   벽시계 WallClock: 북쪽 벽 가운데 액자 위 (0, 3.75, 15.0). 둥근 시계(황동 테두리 + 상아색 판 + 12개 눈금 + 시·분·초침).
     //     전용 머티리얼 Assets/Materials/WallClock_Face·Rim·Hands.mat. 모양을 바꿀 때는 WallClock 아래 부품을 바꾼다 (모델 교체 자리).
-    //   소리 (이미 있으면 덮어쓰지 않는다): Assets/Audio/Museum/Clock_Tick.wav, Clock_Tock.wav, Creak_01~03.wav — 코드로 만든 임시 소리.
-    //   MuseumAmbience: 시계 똑딱(3D)과 가끔 나는 바닥 삐걱(3D) 연결.
-    // 이미 만들었으면 지우고 다시 만든다. 메뉴: LastBullet > Phase 71 벽시계와 삐걱 소리 만들기
+    // 이미 만들었으면 지우고 다시 만든다. 메뉴: LastBullet > Phase 71 벽시계 만들기
     public static class Phase71WallClockSetup
     {
-        const string Folder = "Assets/Audio/Museum";
-
-        [MenuItem("LastBullet/Phase 71 벽시계와 삐걱 소리 만들기")]
+        [MenuItem("LastBullet/Phase 71 벽시계 만들기")]
         static void Create()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
-            Directory.CreateDirectory(Folder);
-            CreateSounds();
-            AssetDatabase.Refresh();
-            var tick = AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "/Clock_Tick.wav");
-            var tock = AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "/Clock_Tock.wav");
-            var creaks = new[]
-            {
-                AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "/Creak_01.wav"),
-                AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "/Creak_02.wav"),
-                AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "/Creak_03.wav"),
-            };
-
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/1_Museum.unity");
             foreach (var name in new[] { "WallClock", "MuseumAmbience" })
             {
@@ -76,41 +58,10 @@ namespace LastBullet.EditorTools
             clockSo.FindProperty("secondPivot").objectReferenceValue = second;
             clockSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // 소리
-            var ambienceGo = new GameObject("MuseumAmbience");
-            var clockSound = new GameObject("ClockSound", typeof(AudioSource));
-            clockSound.transform.SetParent(clockGo.transform, false);
-            Setup3D(clockSound.GetComponent<AudioSource>(), 1.5f, 16f);
-            var creakSound = new GameObject("CreakSound", typeof(AudioSource));
-            creakSound.transform.SetParent(ambienceGo.transform, false);
-            Setup3D(creakSound.GetComponent<AudioSource>(), 2f, 18f);
-
-            var ambience = ambienceGo.AddComponent<MuseumAmbience>();
-            var so = new SerializedObject(ambience);
-            so.FindProperty("clock").objectReferenceValue = wallClock;
-            so.FindProperty("clockSource").objectReferenceValue = clockSound.GetComponent<AudioSource>();
-            so.FindProperty("tick").objectReferenceValue = tick;
-            so.FindProperty("tock").objectReferenceValue = tock;
-            so.FindProperty("creakSource").objectReferenceValue = creakSound.GetComponent<AudioSource>();
-            var array = so.FindProperty("creaks");
-            array.arraySize = creaks.Length;
-            for (int i = 0; i < creaks.Length; i++)
-                array.GetArrayElementAtIndex(i).objectReferenceValue = creaks[i];
-            so.ApplyModifiedPropertiesWithoutUndo();
-
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log("[LastBullet] 1_Museum: 벽시계와 삐걱 소리를 만들었어요.");
-        }
-
-        static void Setup3D(AudioSource source, float minDistance, float maxDistance)
-        {
-            source.playOnAwake = false;
-            source.spatialBlend = 1f;
-            source.rolloffMode = AudioRolloffMode.Linear;
-            source.minDistance = minDistance;
-            source.maxDistance = maxDistance;
+            Debug.Log("[LastBullet] 1_Museum: 벽시계를 만들었어요.");
         }
 
         static GameObject Part(string name, Transform parent, PrimitiveType type, Vector3 position, Vector3 scale, Material material)
@@ -135,76 +86,6 @@ namespace LastBullet.EditorTools
             pivot.localPosition = new Vector3(0f, 0f, z);
             var bar = Part("Hand", pivot, PrimitiveType.Cube, new Vector3(0f, length * 0.5f, 0f), new Vector3(width, length, 0.008f), material);
             return pivot;
-        }
-
-        // ---------- 소리 (이미 있으면 건너뜀) ----------
-
-        static void CreateSounds()
-        {
-            const int Rate = 44100;
-            var random = new System.Random(5);
-            // 똑: 높은 나무 두드림, 딱: 조금 낮고 짧게
-            WriteWav(Folder + "/Clock_Tick.wav", Rate, 0.09f, t =>
-                (float)(System.Math.Sin(2 * System.Math.PI * 1800 * t) * System.Math.Exp(-t * 90) * 0.7 + Noise(random) * System.Math.Exp(-t * 400) * 0.5));
-            WriteWav(Folder + "/Clock_Tock.wav", Rate, 0.1f, t =>
-                (float)(System.Math.Sin(2 * System.Math.PI * 1250 * t) * System.Math.Exp(-t * 80) * 0.7 + Noise(random) * System.Math.Exp(-t * 350) * 0.45));
-            // 삐걱: 마룻바닥이 붙었다 미끄러지는 소리 — 톱니파 펄스의 빠르기가 흔들리며 오르내린다
-            for (int n = 1; n <= 3; n++)
-            {
-                float length = 0.55f + 0.2f * n;
-                float baseFreq = 70f + 25f * n;
-                float seed = n * 1.7f;
-                double phase = 0;
-                double low = 0;
-                WriteWav($"{Folder}/Creak_0{n}.wav", Rate, length, t =>
-                {
-                    double freq = baseFreq + 40.0 * System.Math.Sin(2 * System.Math.PI * (1.6 + 0.4 * n) * t + seed) + 12.0 * Noise(random);
-                    phase += freq / 44100.0;
-                    double saw = (phase % 1.0) * 2.0 - 1.0;
-                    double stutter = 0.6 + 0.4 * System.Math.Sin(2 * System.Math.PI * (7 + n) * t); // 붙었다 떨어지는 떨림
-                    double raw = saw * stutter + Noise(random) * 0.08;
-                    low += (raw - low) * 0.12; // 부드럽게 깎는다
-                    double envelope = System.Math.Pow(System.Math.Sin(System.Math.PI * t / length), 0.7);
-                    return (float)(low * envelope);
-                });
-            }
-        }
-
-        static double Noise(System.Random random)
-        {
-            return random.NextDouble() * 2.0 - 1.0;
-        }
-
-        static void WriteWav(string path, int rate, float seconds, System.Func<double, float> sample)
-        {
-            if (File.Exists(path))
-                return;
-            int count = (int)(rate * seconds);
-            var samples = new float[count];
-            float peak = 0.0001f;
-            for (int i = 0; i < count; i++)
-            {
-                samples[i] = sample(i / (double)rate);
-                peak = Mathf.Max(peak, Mathf.Abs(samples[i]));
-            }
-            using (var stream = new FileStream(path, FileMode.Create))
-            using (var writer = new BinaryWriter(stream))
-            {
-                writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
-                writer.Write(36 + count * 2);
-                writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
-                writer.Write(16);
-                writer.Write((short)1);
-                writer.Write((short)1);
-                writer.Write(rate);
-                writer.Write(rate * 2);
-                writer.Write((short)2);
-                writer.Write((short)16);
-                writer.Write(System.Text.Encoding.ASCII.GetBytes("data"));
-                writer.Write(count * 2);
-                for (int i = 0; i < count; i++)
-                    writer.Write((short)(Mathf.Clamp(samples[i] / peak * 0.9f, -1f, 1f) * short.MaxValue));
-            }
         }
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace LastBullet.Stage
 {
     // 미술관 벽시계 (2026-11-05 사용자 요청: 벽시계 소리). 컴퓨터의 실제 시각대로 시침·분침·초침이 돈다.
-    //  - 초침은 1초마다 똑딱 하고 한 칸씩 움직이고, 그 순간 소리도 난다 (MuseumAmbience가 같은 때에 똑 · 딱을 번갈아 낸다).
+    //  - 초침은 1초마다 똑딱 하고 한 칸씩 움직인다 (소리는 2026-12-02 사용자 요청으로 없앴다).
     //  - 시계 앞(보는 쪽)은 -Z 방향이다. 바늘은 시계 로컬 +Y(12시 방향)를 가리키게 만들어 두고, 시계 앞에서 볼 때 시계 방향으로 돌린다.
     // 붙일 곳: 미술관 WallClock 오브젝트 (HourPivot·MinutePivot·SecondPivot 연결. 메뉴 LastBullet > Phase 71 벽시계와 삐걱 소리 만들기)
     public class WallClock : MonoBehaviour
