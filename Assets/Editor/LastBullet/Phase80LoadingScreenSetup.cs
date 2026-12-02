@@ -82,9 +82,9 @@ namespace LastBullet.EditorTools
             var jokePanel = NewImage("JokePanel", root, "Assets/UI/Loading_JokePanel.png", 24f);
             jokePanel.type = Image.Type.Sliced;
             Place(jokePanel.rectTransform, new Vector2(0f, -300f), new Vector2(1500f, 250f));
-            var question = NewText("JokeQuestion", jokePanel.rectTransform, font, "Q. 아재개그", 46f, Brown, TextAlignmentOptions.Center);
+            var question = NewText("JokeQuestion", jokePanel.rectTransform, font, "게임 팁", 46f, Brown, TextAlignmentOptions.Center);
             Place(question.rectTransform, new Vector2(0f, 45f), new Vector2(1380f, 90f));
-            var answer = NewText("JokeAnswer", jokePanel.rectTransform, font, "A. 답", 58f, Accent, TextAlignmentOptions.Center);
+            var answer = NewText("JokeAnswer", jokePanel.rectTransform, font, "머리를 맞히면 피해 2배, 물감도 1.5배예요.", 58f, Accent, TextAlignmentOptions.Center);
             Place(answer.rectTransform, new Vector2(0f, -45f), new Vector2(1380f, 100f));
             answer.gameObject.SetActive(false);
 

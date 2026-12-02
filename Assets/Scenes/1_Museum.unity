@@ -11145,7 +11145,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "A. \uB2F5"
+  m_text: "\uBA38\uB9AC\uB97C \uB9DE\uD788\uBA74 \uD53C\uD574 2\uBC30, \uBB3C\uAC10\uB3C4
+    1.5\uBC30\uC608\uC694."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 353eff38bbe2cfd45ad9df703dfe3c80, type: 2}
   m_sharedMaterial: {fileID: -7178004490825261852, guid: 353eff38bbe2cfd45ad9df703dfe3c80, type: 2}
@@ -41650,7 +41651,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Q. \uC544\uC7AC\uAC1C\uADF8"
+  m_text: "\uAC8C\uC784 \uD301"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 353eff38bbe2cfd45ad9df703dfe3c80, type: 2}
   m_sharedMaterial: {fileID: -7178004490825261852, guid: 353eff38bbe2cfd45ad9df703dfe3c80, type: 2}
