@@ -893,3 +893,8 @@ unFovBonus와 관련 코드 삭제). 미술관에는 **걸을 때 시점 흔들�
 - **확인한 것(실행·캡처)**: 강화 창에서 사면 물감이 줄고 단계가 오름, 물감이 모자라면 단추 잠김, 작업대 선택 창의 두 단추, 숲 체력바 숫자(사용자 저장 기준 90 / 90), 도움말·그림판·장소 선택 화면. **못 한 것**: 소리 청취, 실제 키·마우스 조작, 5단계 "최대" 잠김, 성 마을·사막 화면, 균형(0단계로 보스까지), 빌드.
 - 커밋은 아직 안 했다(사용자가 하라고 할 때). `Assets/Leohpaz` 원본을 GitHub에 올릴지는 사용자가 정한다.
 
+## 2026-12-02 타이틀을 큰 캔버스처럼 (Phase 108, 사용자 요청 "지금 넘 촌스러움")
+
+- 메뉴 `LastBullet > Phase 108 타이틀을 캔버스처럼` (`Phase108TitleCanvasSetup.cs`, 다시 실행 가능). 그림 PNG는 없을 때만 만든다.
+- 배경 `Title_Canvas.png`, 제목은 TMP `Canvas/TitleText`, `Canvas/Logo`는 물감 9색 줄 `Title_Swatches.png`, 메뉴 단추 `Title_Stroke_*.png`, 종이 `Title_Paper.png` + 테이프 `Title_Tape.png`. 예전 `Title_Background.png`·`Title_Logo.png`는 안 쓴다.
+- 확인: 실행 화면 캡처, 마우스 올림 붓질 모양. 못 한 것: 그림을 건 액자 모습(지금 저장에 그림이 없어 빈 종이).

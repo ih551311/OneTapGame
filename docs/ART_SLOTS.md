@@ -56,8 +56,12 @@
 | 에셋 `Assets/FREE Adventure RPG Fantasy Game Music Pack/Core Gameplay/` 의 `Happy Clouds LOOP BPM110.wav`(타이틀, 0.35), `Harping On LOOP BPM98.wav`(미술관, 0.3) | 배경음악. 서서히 커지며 시작해 끝없이 되풀이. 다른 곡으로 바꾸려면 씬의 `BackgroundMusic`(MusicPlayer)의 Music 칸에 끼운다. 전투 맵에는 음악이 없다 | `0_Title`, `1_Museum`의 `BackgroundMusic` |
 | `Assets/UI/StageTitle_<Forest|Castle|Desert>_<Day|Night>.png` (6장) | 맵 입장 안내의 맵 이름과 낮/밤 글자 "사막 · 밤" 등 | 640×96 | 안내 창 배경은 `Popup_Panel.png`, 아래 "얻는 물감" 줄은 `StageColors_*.png`를 같이 씀. 숲·성 마을·사막 씬의 `Canvas/MapIntro` |
 | `Assets/UI/Arrow_Right.png` | 만드는 법 화살표 (재료 → 결과) | 96×64 | 오른쪽을 가리키게 그린다 |
-| `Assets/UI/Title_Background.png` | 타이틀 배경 (화면 전체): 어두운 캔버스 위에 마른 붓 자국, 왼쪽은 회색·오른쪽은 물감 색 (2026-11-27 교체, `docs/claude/make_title_art.ps1`) | 1920×1080 | 화면 크기에 맞게 늘어난다 |
-| `Assets/UI/Title_Logo.png` | 타이틀 로고 "ReChroma" (글자마다 물감 색). `Canvas/Logo`가 쓴다. 다시 그리려면 `docs/claude/make_title_art.ps1` | 1200×360 | |
+| `Assets/UI/Title_Background.png`, `Title_Logo.png` | 예전 타이틀 배경·로고. 2026-12-02부터 쓰지 않음 (아래 캔버스 그림으로 바뀜) | | |
+| `Assets/UI/Title_Canvas.png` | 타이틀 배경 (화면 전체): 흰 밑칠을 한 아마천 캔버스. `Canvas/Background` (Phase 108) | 1920×1080 | 화면 크기에 맞게 늘어난다 |
+| `Assets/UI/Title_Swatches.png` | 제목 아래 물감 9색 붓 자국 줄. `Canvas/Logo`가 쓴다. 제목 글자는 그림이 아니라 `Canvas/TitleText`(TMP) | 1180×118 | 투명 배경 |
+| `Assets/UI/Title_Stroke_Normal/Hover/Pressed.png` | 타이틀 메뉴 단추: 보통(투명)·마우스 올림(연한 붓질)·누름(진한 붓질) | 160×92 | 9-slice 테두리 40 |
+| `Assets/UI/Title_Paper.png` | 프로필·최근 그림을 붙인 흰 종이 | 64×64 | 9-slice 테두리 14 |
+| `Assets/UI/Title_Tape.png` | 종이를 붙인 마스킹테이프 (종이마다 자식 `Tape`) | 110×34 | 반투명 |
 | `Assets/UI/Slider_Background.png` | 슬라이더 바탕 | 128×32 | **9-slice**, 모서리 12px |
 | `Assets/UI/Slider_Fill.png` | 슬라이더 채움 | 128×32 | **9-slice**, 모서리 12px |
 | `Assets/UI/Slider_Handle.png` | 슬라이더 손잡이 | 64×64 | |
