@@ -27,36 +27,43 @@ namespace LastBullet.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            foreach (var name in new[] { "Popup_Panel", "BagPanel", "FrameProgress_Panel", "Hud_Panel", "Loading_Frame",
-                                         "Slot_Back", "Gallery_Frame", "TitleFrame", "Profile_NamePlate",
-                                         "Hud_Name", "Hud_Photo", "Paint_Toolbar", "Input_Background" })
-                Redraw(name, (x, y, w, h) => Paper(x, y, w, h));
-            // 그림판 판은 캔버스 색 종이, 그리는 칸 테두리는 연한 회색 선 (흰 그림 종이가 판과 구별되게)
-            Redraw("Paint_Panel", (x, y, w, h) => Paper(x, y, w, h) * new Color(0.94f, 0.935f, 0.92f, 1f));
+            // 종이 색 (2026-12-02 사용자: "너무 하얗다, 맵이랑 따로 논다"):
+            //   창 = 살짝 누런 미색 종이, 화면에 늘 떠 있는 판(HUD) = 더 누렇고 어두운 오래된 종이 (어두운 미술관·숲 위에서 튀지 않게)
+            var sheet = new Color(0.95f, 0.915f, 0.85f, 1f);
+            var hud = new Color(0.84f, 0.78f, 0.67f, 0.94f);
+            foreach (var name in new[] { "Popup_Panel", "Loading_Frame", "Gallery_Frame", "TitleFrame", "Profile_NamePlate",
+                                         "Paint_Toolbar", "Input_Background" })
+                Redraw(name, (x, y, w, h) => Paper(x, y, w, h) * sheet);
+            foreach (var name in new[] { "BagPanel", "FrameProgress_Panel", "Hud_Panel", "Hud_Name", "Hud_Photo", "Slot_Back" })
+                Redraw(name, (x, y, w, h) => Paper(x, y, w, h) * hud);
+            Redraw("Slot_Selected", (x, y, w, h) => Outline(x, y, w, h, Paper(x, y, w, h) * hud, 3.5f, Ink));
+            Redraw("Hud_Panel_L", (x, y, w, h) => HudPanelL(x, y, w, h) * hud);
+            // 그림판 판은 조금 더 진한 종이, 그리는 칸은 흰 종이 + 연한 선 (그림 종이가 판과 구별되게)
+            Redraw("Paint_Panel", (x, y, w, h) => Paper(x, y, w, h) * new Color(0.9f, 0.86f, 0.78f, 1f));
             Redraw("Paint_CanvasFrame", (x, y, w, h) => Outline(x, y, w, h, Paper(x, y, w, h), 3f, new Color32(0xC9, 0xC1, 0xB2, 0xFF)));
-            Redraw("Slot_Selected", (x, y, w, h) => Outline(x, y, w, h, Paper(x, y, w, h), 3.5f, Ink));
             Redraw("Gallery_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 5f, Ink));
             Redraw("Paint_Tool_Selected", (x, y, w, h) => Outline(x, y, w, h, Color.clear, 4f, Ink));
-            Redraw("Hud_Panel_L", HudPanelL);
 
-            Redraw("Button_Normal", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xE4, 0xDF, 0xD5, 0xFF)));
-            Redraw("Button_Highlighted", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xD3, 0xCC, 0xBF, 0xFF)));
-            Redraw("Button_Pressed", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xBF, 0xB6, 0xA6, 0xFF)));
-            Redraw("Button_Disabled", (x, y, w, h) => Stroke(x, y, w, h, new Color(0.93f, 0.92f, 0.89f, 0.55f)));
+            Color normal = new Color32(0xDD, 0xD2, 0xBE, 0xFF), over = new Color32(0xCC, 0xBE, 0xA6, 0xFF), down = new Color32(0xB6, 0xA6, 0x8B, 0xFF);
+            var off = new Color(0.9f, 0.87f, 0.8f, 0.55f);
+            Redraw("Button_Normal", (x, y, w, h) => Stroke(x, y, w, h, normal));
+            Redraw("Button_Highlighted", (x, y, w, h) => Stroke(x, y, w, h, over));
+            Redraw("Button_Pressed", (x, y, w, h) => Stroke(x, y, w, h, down));
+            Redraw("Button_Disabled", (x, y, w, h) => Stroke(x, y, w, h, off));
             foreach (var kind in new[] { "Done", "Cancel" })
             {
-                Redraw($"Paint_Button_{kind}_Normal", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xE4, 0xDF, 0xD5, 0xFF)));
-                Redraw($"Paint_Button_{kind}_Highlighted", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xD3, 0xCC, 0xBF, 0xFF)));
-                Redraw($"Paint_Button_{kind}_Pressed", (x, y, w, h) => Stroke(x, y, w, h, new Color32(0xBF, 0xB6, 0xA6, 0xFF)));
+                Redraw($"Paint_Button_{kind}_Normal", (x, y, w, h) => Stroke(x, y, w, h, normal));
+                Redraw($"Paint_Button_{kind}_Highlighted", (x, y, w, h) => Stroke(x, y, w, h, over));
+                Redraw($"Paint_Button_{kind}_Pressed", (x, y, w, h) => Stroke(x, y, w, h, down));
             }
-            Redraw("Paint_Button_Done_Disabled", (x, y, w, h) => Stroke(x, y, w, h, new Color(0.93f, 0.92f, 0.89f, 0.55f)));
+            Redraw("Paint_Button_Done_Disabled", (x, y, w, h) => Stroke(x, y, w, h, off));
             Redraw("Button_Close", CloseX);
 
-            Redraw("Slider_Background", (x, y, w, h) => Band(x, y, w, h, new Color32(0xD8, 0xD2, 0xC6, 0xFF), 0.28f));
+            Redraw("Slider_Background", (x, y, w, h) => Band(x, y, w, h, normal, 0.28f));
             Redraw("Slider_Fill", (x, y, w, h) => Band(x, y, w, h, Ink, 0.28f));
             Redraw("Slider_Handle", Dot);
-            Redraw("Scrollbar_Track", (x, y, w, h) => Band(x, y, w, h, new Color32(0xEA, 0xE6, 0xDE, 0xFF), 0.42f));
-            Redraw("Scrollbar_Handle", (x, y, w, h) => Band(x, y, w, h, new Color32(0xBF, 0xB6, 0xA6, 0xFF), 0.42f));
+            Redraw("Scrollbar_Track", (x, y, w, h) => Band(x, y, w, h, new Color32(0xE6, 0xDD, 0xCC, 0xFF), 0.42f));
+            Redraw("Scrollbar_Handle", (x, y, w, h) => Band(x, y, w, h, down, 0.42f));
             File.Copy("Assets/UI/Title_Canvas.png", "Assets/UI/Loading_Bg.png", true);
             AssetDatabase.Refresh();
 
@@ -166,7 +173,7 @@ namespace LastBullet.EditorTools
                 if (lower) a *= 1.5f;
                 return new Color(0.2f, 0.18f, 0.15f, a);
             }
-            float n = (Hash(x, y) - 0.5f) * 0.015f;
+            float n = (Hash(x, y) - 0.5f) * 0.015f + (Mathf.PerlinNoise(x * 0.06f + 3f, y * 0.06f + 8f) - 0.5f) * 0.04f; // 결 + 얼룩
             return new Color(0.985f + n, 0.98f + n, 0.965f + n, 1f);
         }
 
