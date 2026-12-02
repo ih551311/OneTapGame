@@ -101,13 +101,13 @@ namespace LastBullet.EditorTools
             ["ResultTitle_Dead"] = ("쓰러졌어요", Style.Outline),
             // 전투 장소
             ["StageLabel_Forest"] = ("숲", Style.Outline),
-            ["StageLabel_Castle"] = ("성 마을", Style.Outline),
+            ["StageLabel_Castle"] = ("마을", Style.Outline),
             ["StageLabel_Desert"] = ("사막", Style.Outline),
         };
 
         static readonly Dictionary<string, string> MapNames = new Dictionary<string, string>
         {
-            ["Forest"] = "숲", ["Castle"] = "성 마을", ["Desert"] = "사막",
+            ["Forest"] = "숲", ["Castle"] = "마을", ["Desert"] = "사막",
         };
 
         static readonly Dictionary<string, string> MapScenes = new Dictionary<string, string>

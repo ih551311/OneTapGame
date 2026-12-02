@@ -33,7 +33,7 @@ namespace LastBullet.Stage
             switch (sceneName)
             {
                 case SceneNames.Forest: return "숲";
-                case SceneNames.CastleVillage: return "성 마을";
+                case SceneNames.CastleVillage: return "마을";
                 case SceneNames.Desert: return "사막";
                 default: return sceneName;
             }
