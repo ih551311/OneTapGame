@@ -73,7 +73,7 @@ namespace LastBullet.EditorTools
             Redraw("Scrollbar_Track", (x, y, w, h) => Band(x, y, w, h, new Color32(0xE6, 0xDD, 0xCC, 0xFF), 0.42f));
             Redraw("Scrollbar_Handle", (x, y, w, h) => Band(x, y, w, h, down, 0.42f));
             // 타이틀·로딩 바탕도 창과 같은 베이지 도화지 (사용자: "타이틀도 저런 색", 로딩 글자가 흰 바탕에 안 보임)
-            Redraw("Title_Canvas", (x, y, w, h) => Backdrop(x, y, w, h) * sheet);
+            Redraw("Title_Canvas", (x, y, w, h) => new Color(Flat, Flat * 0.995f, Flat * 0.985f, 1f) * sheet);
             File.Copy("Assets/UI/Title_Canvas.png", "Assets/UI/Loading_Bg.png", true);
             AssetDatabase.Refresh();
 
@@ -223,42 +223,20 @@ namespace LastBullet.EditorTools
         // 흰 종이: 바깥 4px은 옅은 그림자 (아래쪽이 조금 더 진함)
         static Color Paper(int x, int y, int w, int h) => PaperAt(x, y, Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y)), y < h / 2);
 
+        // 2026-12-02 사용자: "무늬 없애고 단색으로, 테두리를 종이처럼" → 속은 한 가지 색, 가장자리만 울퉁불퉁한 종이 끝 + 진한 테두리 + 옅은 그림자
+        const float Flat = 1.06f;
+
         static Color PaperAt(int x, int y, float edge, bool lower)
         {
-            if (edge < 0f)
+            float jag = Mathf.PerlinNoise(x * 0.07f + 5f, y * 0.07f + 11f) * 4.5f + Hash(x, y) * 0.7f; // 종이 끝이 들쭉날쭉한 정도 (px)
+            float e = edge - jag;
+            if (e < -3f)
                 return Color.clear;
-            if (edge < 4f)
-            {
-                float a = 0.04f + edge * 0.045f;
-                if (lower) a *= 1.5f;
-                return new Color(0.2f, 0.18f, 0.15f, a);
-            }
-            // 타이틀 바탕(Backdrop)과 같은 밝기·결 (2026-12-02 사용자: "메인 씬 느낌으로 통일")
-            float v = Tooth(x, y) + 0.06f;
-            return new Color(v, v * 0.995f, v * 0.985f, 1f);
-        }
-
-        // 도화지 결: 잔 요철(왼쪽 위에서 빛이 비친 듯한 밝고 어두운 점) + 가는 섬유 + 아주 옅은 얼룩. 1 근처 값
-        static float Tooth(int x, int y)
-        {
-            float bump(float px, float py) => Mathf.PerlinNoise(px * 0.42f + 17f, py * 0.42f + 29f);
-            float relief = (bump(x, y) - bump(x - 1.2f, y + 1.2f)) * 0.14f;   // 요철 그늘
-            float coarse = (bump(x, y) - 0.5f) * 0.025f;
-            float fiber = (Mathf.PerlinNoise(x * 0.9f + 3f, y * 0.06f) - 0.5f) * 0.012f
-                        + (Mathf.PerlinNoise(x * 0.06f + 7f, y * 0.9f) - 0.5f) * 0.012f;
-            float mottle = (Mathf.PerlinNoise(x * 0.012f + 3f, y * 0.012f + 8f) - 0.5f) * 0.035f;
-            float grain = (Hash(x, y) - 0.5f) * 0.012f;
-            return 1f + relief + coarse + fiber + mottle + grain;
-        }
-
-        // 타이틀·로딩 화면 전체 바탕: 도화지 결 + 가장자리로 갈수록 살짝 어둡게
-        static Color Backdrop(int x, int y, int w, int h)
-        {
-            float ex = Mathf.Min(x, w - 1 - x) / (float)w;
-            float ey = Mathf.Min(y, h - 1 - y) / (float)h;
-            float edge = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Min(ex * 7f, ey * 5f)));
-            float v = Tooth(x, y) - (1f - edge) * 0.06f + 0.06f; // 창 종이보다 한 단계 밝게
-            return new Color(v, v * 0.995f, v * 0.985f, 1f);
+            if (e < 0f) // 종이 밖 옅은 그림자 (아래쪽이 조금 더 진함)
+                return new Color(0.2f, 0.18f, 0.15f, (e + 3f) * (lower ? 0.06f : 0.04f));
+            if (e < 1.8f) // 종이 끝 진한 테두리
+                return new Color(0.62f, 0.57f, 0.49f, 1f);
+            return new Color(Flat, Flat * 0.995f, Flat * 0.985f, 1f);
         }
 
         // 프로필 사진이 없을 때: 연한 종이 바탕 + 갈색 사람 모양 (머리 동그라미, 둥근 몸)
