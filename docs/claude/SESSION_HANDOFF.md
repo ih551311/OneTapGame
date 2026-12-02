@@ -919,3 +919,11 @@ unFovBonus와 관련 코드 삭제). 미술관에는 **걸을 때 시점 흔들�
 - 이어서(사용자: 맵 고르기 창 "안 어색하게"): 메뉴 `LastBullet > Phase 111 맵 고르기 창 다듬기` (`Phase111StageSelectLayout.cs`). 단추 사이에 떠 있던 "얻는 물감" 줄을 그 맵 단추 안 오른쪽으로 옮겨 한 줄에 [맵 이름 | 얻는 물감]. 단추 760×130, 160 간격, 창 900×700.
 - 이어서(사용자: "무늬 없애고 단색으로, 테두리를 종이처럼"): 도화지 결(`Tooth`)을 뺐다. 종이 속은 한 가지 색, 가장자리만 들쭉날쭉한 종이 끝 + 진한 갈색 테두리 + 옅은 그림자 (`Phase109PaperUiSetup.PaperAt`). `Title_Canvas`·`Loading_Bg`도 단색.
 
+## 2026-12-02 이야기 빼기 (Phase 112, 사용자 결정)
+
+- 사용자: "스토리 없이 체험 게임 느낌으로. 직접 물감을 모아서 그림 9개를 채우는 게임." 기획서 2.11(세계관과 스토리)은 이제 쓰지 않는다.
+- 메뉴 `LastBullet > Phase 112 이야기 빼기` (`Phase112RemoveStorySetup.cs`): 입구 우체통(Mailbox)·편지 창(StoryPopup)·Prompt_Story, 일기장 창(DiaryPopup)·Prompt_Diary, 책상의 InteractDevice(일기장 읽기), 길 안내의 mailbox·diary 단계를 지운다. 책상(GrandpaDesk)과 결말 보기(EndingDevice, F)는 남긴다.
+- `Phase99TutorialGuideSetup`도 지도 탁자부터 4단계만 만든다. 예전 메뉴 Phase 74·76·100(이야기 안내판·일기장·편지함)은 다시 누르면 이야기가 돌아오니 누르지 않는다.
+- 남은 일: 결말 글 `Assets/UI/0_EndingPages.txt`에 할아버지·편지·일기장 이야기가 남아 있다 (사용자에게 물어봄).
+- 확인: 미술관 재생, 콘솔 오류 없음, 길 안내 단계 map·craft·paint·frame. 못 한 것: 새로 시작했을 때 길 안내 화면 (이미 그림을 걸어서 안내가 안 뜸).
+

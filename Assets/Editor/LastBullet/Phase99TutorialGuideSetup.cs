@@ -14,8 +14,8 @@ namespace LastBullet.EditorTools
     //   그림: Assets/UI/Guide_Arrow.png (호박색 겹화살표 128×128, 위쪽이 가는 방향), Guide_Ring.png (호박색 고리 256×256) — 없을 때만 만든다. 같은 이름으로 덮어써서 바꾼다.
     //   머티리얼: Assets/Materials/FloorGuide_Arrow.mat, FloorGuide_Ring.mat (URP Unlit 투명, 그림 + 색은 코드가 입힌다).
     //   오브젝트: 씬 맨 위 TutorialGuide(스크립트), Canvas/GuideHint(화면 위 안내 글: 종이 판 + 글자).
-    //   결과: 편지를 읽고 닫으면 바닥에 화살표가 일기장 책상 쪽으로 흐르고 책상 앞에 고리가 뜨며, 일기장을 열면 사라진다.
-    // 먼저 Phase 76(일기장 책상)·98(부모님 편지)이 있어야 한다. 다시 실행하면 새로 만든다. 메뉴: LastBullet > Phase 99 첫 입장 길 안내 만들기
+    //   결과: 바닥 화살표가 다음 장치(지도 탁자 → 종이 합성대 → 그림 작업대 → 액자) 쪽으로 흐르고, 그 장치의 창을 열면 다음 단계로 간다.
+    //   (2026-12-02 이야기를 빼서 우체통·일기장 단계는 없앴다.) 다시 실행하면 새로 만든다. 메뉴: LastBullet > Phase 99 첫 입장 길 안내 만들기
     public static class Phase99TutorialGuideSetup
     {
         const string FontPath = "Assets/UI/Fonts/font1 SDF.asset";
@@ -30,13 +30,9 @@ namespace LastBullet.EditorTools
                 return;
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/1_Museum.unity");
             var canvas = ArtSlots.FindCanvas();
-            var desk = GameObject.Find("GrandpaDesk");
-            var diary = canvas != null ? canvas.transform.Find("DiaryPopup") : null;
-            var mailbox = GameObject.Find("Mailbox");
-            var letter = canvas != null ? canvas.transform.Find("StoryPopup") : null;
-            if (canvas == null || desk == null || diary == null || mailbox == null || letter == null)
+            if (canvas == null)
             {
-                Debug.LogWarning("[LastBullet] 1_Museum: 일기장 책상(GrandpaDesk)·일기장 창(DiaryPopup)·우체통(Mailbox)·편지 창(StoryPopup)·Canvas 중 없는 것이 있어 건너뜀 (먼저 Phase 76·100).");
+                Debug.LogWarning("[LastBullet] 1_Museum: Canvas가 없어 건너뜀.");
                 return;
             }
 
@@ -70,7 +66,7 @@ namespace LastBullet.EditorTools
             textGo.transform.SetParent(hint.transform, false);
             var text = textGo.GetComponent<TextMeshProUGUI>();
             text.font = font != null ? font : TMP_Settings.defaultFontAsset;
-            text.text = "바닥의 화살표를 따라 할아버지의 일기장으로 가 보세요";
+            text.text = "지도 탁자에서 거울 너머로 갈 곳을 골라 보세요";
             text.fontSize = 34f;
             text.color = new Color32(0x3E, 0x28, 0x18, 0xFF);
             text.alignment = TextAlignmentOptions.Center;
@@ -82,13 +78,9 @@ namespace LastBullet.EditorTools
             textRect.offsetMin = textRect.offsetMax = Vector2.zero;
             hint.SetActive(false);
 
-            // ── 단계 목록: 우체통 → 일기장 → 지도 탁자 → 종이 합성대 → 그림 작업대 → 액자 ──
-            // 서 있을 자리: 우체통은 앞쪽 1.3m, 일기장 책상은 전시장 쪽(월드 +X) 2m, 나머지는 입구 쪽(월드 -Z) 1.8m.
+            // ── 단계 목록: 지도 탁자 → 종이 합성대 → 그림 작업대 → 액자 (2026-12-02 이야기를 빼서 우체통·일기장 단계 없음) ──
+            // 서 있을 자리: 입구 쪽(월드 -Z) 1.8m.
             var steps = new System.Collections.Generic.List<(string id, PopupBase popup, Vector3 stand, string hint, TutorialGuide.StartCondition when)>();
-            steps.Add(("mailbox", letter.GetComponent<PopupBase>(), mailbox.transform.position + mailbox.transform.forward * 1.3f,
-                "바닥의 화살표를 따라 우체통으로 가 보세요", TutorialGuide.StartCondition.Always));
-            steps.Add(("diary", diary.GetComponent<PopupBase>(), desk.transform.position + new Vector3(2f, 0f, 0f),
-                "이번에는 할아버지의 일기장으로 가 보세요", TutorialGuide.StartCondition.Always));
             AddDeviceStep(steps, "map", "StageMap", "지도 탁자에서 거울 너머로 갈 곳을 골라 보세요", TutorialGuide.StartCondition.Always);
             AddDeviceStep(steps, "craft", "PaperCraftTable", "종이조각이 모였어요. 종이 합성대에서 그림 종이를 만들어 보세요", TutorialGuide.StartCondition.HasScrapsForPaper);
             AddDeviceStep(steps, "paint", "PaintWorkbench", "이젤에서 그림을 그려 보세요", TutorialGuide.StartCondition.HasPaper);
@@ -123,7 +115,7 @@ namespace LastBullet.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[LastBullet] 1_Museum: 길 안내({steps.Count}단계: 우체통 → 일기장 → 지도 탁자 → 종이 합성대 → 그림 작업대 → 액자)를 만들었어요.");
+            Debug.Log($"[LastBullet] 1_Museum: 길 안내({steps.Count}단계: 지도 탁자 → 종이 합성대 → 그림 작업대 → 액자)를 만들었어요.");
         }
 
         // 미술관의 장치(InteractDevice) 이름으로 창과 위치를 찾아 단계에 더한다
