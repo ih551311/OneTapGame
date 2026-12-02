@@ -9,11 +9,10 @@ using UnityEngine.UI;
 
 namespace LastBullet.UI
 {
-    // 전투 장소로 갈 때 뜨는 로딩 화면 (2026-11-06 사용자 요청: 물감 번짐 대신, 어떤 맵인지·나오는 물감 색을 작게 쓰고,
-    // 내가 그린 그림 중 하나를 무작위로 보여 주고, 아재개그를 넣는다).
-    //  - 맵 이름, 얻는 물감 3색(그림 아이콘 + 이름), 내 그림 한 장(작품이 없으면 빈 그림), 아재개그(질문 → 잠시 뒤 답), 불러오는 막대.
-    //  - 로딩이 순식간에 끝나도 글을 읽을 수 있게 최소 시간(minTime)은 보여 준다. 씬은 비동기로 미리 불러 두었다가 시간이 되면 넘어간다.
-    //  - 아재개그는 인스펙터의 Jokes 목록에서 고친다. 한 줄에 "질문|답" 형식.
+    // 전투 장소로 갈 때 뜨는 로딩 화면 (2026-11-06 사용자 요청, 2026-12-02 사용자 요청으로 게임 팁 대신 내가 그린 그림들을 보여 준다).
+    //  - 맵 이름, 얻는 물감 3색(그림 아이콘 + 이름), 큰 액자에 내 그림 한 장, 아래 줄에 내가 그동안 그린 다른 그림들(최대 칸 수만큼), 불러오는 막대.
+    //  - 그림은 무작위 순서로 고른다. 작품이 없으면 큰 액자는 빈 그림, 아래 줄 대신 "아직 그린 그림이 없어요"가 나온다.
+    //  - 로딩이 순식간에 끝나도 그림을 볼 수 있게 최소 시간(minTime)은 보여 준다. 씬은 비동기로 미리 불러 두었다가 시간이 되면 넘어간다.
     //  - 그림은 Assets/UI/Loading_*.png 라서 바꿔 끼울 수 있다.
     //  - 시간이 멈춘 상태(Time.timeScale 0)에서도 돌아가도록 unscaled 시간을 쓴다.
     // 붙일 곳: Canvas/LoadingScreen (평소에는 안 보인다. 메뉴 LastBullet > Phase 80 로딩 화면 만들기)
@@ -26,45 +25,19 @@ namespace LastBullet.UI
         [SerializeField] TMP_Text mapName;
         [SerializeField] Image[] colorIcons;
         [SerializeField] TMP_Text[] colorNames;
-        [SerializeField] TMP_Text jokeQuestion;
-        [SerializeField] TMP_Text jokeAnswer;
+        [Tooltip("아래 줄의 작은 그림 칸들 (부모가 작은 액자)")]
+        [SerializeField] Image[] stripImages;
+        [Tooltip("그린 그림이 하나도 없을 때 아래 줄 자리에 나오는 글")]
+        [SerializeField] TMP_Text noPaintingText;
         [SerializeField] Image barFill;
         [SerializeField] TMP_Text loadingText;
 
         [Tooltip("물감 9색 아이콘 (빨강 주황 노랑 초록 파랑 보라 핑크 하양 검정 순서)")]
         [SerializeField] Sprite[] paintIcons;
 
-        // 2026-11-12 사용자 요청: 게임 팁을 보여 준다 (2026-11-27 개발자의 한마디는 뺐다). 한 줄에 "제목|글" (제목은 윗줄, 글은 아랫줄에 바로 나온다).
-        // (칸 이름을 jokes에서 messages로 바꿨다: 예전 씬에 저장된 아재개그 목록이 따라오지 않고, 아래 기본 목록이 그대로 쓰이게 하려고.)
-        [Header("로딩 문구 (한 줄에 제목|글)")]
-        [SerializeField] string[] messages =
-        {
-            "게임 팁|머리를 맞히면 피해 2배, 물감도 1.5배예요.",
-            "게임 팁|Q로 구르는 동안은 잠깐 공격을 맞지 않아요.",
-            "게임 팁|E 물감 폭탄의 물감 구역 안에서는 적이 느려지고 계속 피해를 입어요.",
-            "게임 팁|바주카는 폭발 범위가 넓어요. 적이 모였을 때 쏘세요.",
-            "게임 팁|쓰러지면 이번 판에 모은 재료를 잃어요. ESC 메뉴에서 미술관으로 돌아가면 가져갈 수 있어요.",
-            "게임 팁|종이조각 5개로 그림 종이 1장을 만들 수 있어요.",
-            "게임 팁|적을 잡으면 그 적 몸 색의 물감이 나와요.",
-            "게임 팁|1, 2 키로 소총과 바주카를 바꿀 수 있어요. F로도 바꿔요.",
-            "게임 팁|그림판에서 Ctrl+Z로 되돌리면 쓴 물감도 돌아와요.",
-            "게임 팁|맵 한가운데 보스의 내려치기는 점프나 Q로 피할 수 있어요.",
-            "게임 팁|물감은 종류마다 500개까지만 모을 수 있어요. 넘치는 건 버려져요.",
-            "게임 팁|숲에서는 빨강·주황·노랑, 성 마을에서는 초록·파랑·보라, 사막에서는 핑크·하양·검정 물감이 나와요.",
-            "게임 팁|소총은 30발을 쏘면 재장전해요. R로 미리 장전해 두세요.",
-            "게임 팁|Shift를 누르고 달리면 적에게서 더 빨리 멀어질 수 있어요.",
-            "게임 팁|같은 그림을 여러 액자에 걸 수 있어요. 결말을 보려면 서로 다른 그림 9장이 필요해요.",
-            "게임 팁|그림이 서툴러도 괜찮아요. 그림판에서 완성하면 작품으로 저장돼요.",
-            "게임 팁|여러 가지 색이 필요하면 맵을 바꿔 가며 물감을 모아 보세요.",
-            "게임 팁|마우스 오른쪽 버튼을 누르면 조준해요. 멀리 있는 적을 맞히기 쉬워요.",
-        };
-
         [Header("시간 (기본값)")]
         [Tooltip("로딩 화면을 최소한 이만큼은 보여 준다 (초). 2026-11-12 사용자 요청으로 3.5 → 1.5")]
         [SerializeField] float minTime = 1.5f;
-
-        [Tooltip("(안 씀) 예전 아재개그의 답이 나오던 때")]
-        [SerializeField] float answerDelay = 0f;
 
         [Tooltip("화면이 서서히 나타나는 시간 (초)")]
         [SerializeField] float fadeTime = 0.2f;
@@ -73,7 +46,7 @@ namespace LastBullet.UI
 
         CanvasGroup group;
         bool busy;
-        Sprite shownSprite;
+        readonly System.Collections.Generic.List<Object> made = new System.Collections.Generic.List<Object>(); // 이번에 만든 그림(지난번 것은 다음에 지운다)
 
         void Awake()
         {
@@ -90,6 +63,8 @@ namespace LastBullet.UI
         {
             if (instance == this)
                 instance = null;
+            foreach (var item in made)
+                Destroy(item);
         }
 
         // 씬을 옮기되 로딩 화면을 거친다. 이 씬에 로딩 화면이 없으면 예전 색 번짐 전환(없으면 바로 이동)으로 옮긴다.
@@ -126,17 +101,9 @@ namespace LastBullet.UI
 
             float elapsed = 0f;
             float shown = 0f;
-            bool answered = false;
             while (true)
             {
                 elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-                if (!answered && elapsed >= answerDelay)
-                {
-                    answered = true;
-                    if (jokeAnswer != null)
-                        jokeAnswer.gameObject.SetActive(true);
-                }
-
                 // 막대: 실제 불러온 정도와 지나간 시간 중 느린 쪽을 따라간다 (끝까지 차야 넘어간다)
                 float loaded = Mathf.Clamp01(operation.progress / 0.9f);
                 float timed = Mathf.Clamp01(elapsed / minTime);
@@ -156,7 +123,7 @@ namespace LastBullet.UI
             operation.allowSceneActivation = true;
         }
 
-        // 맵 이름, 물감 3색, 내 그림, 아재개그를 채운다
+        // 맵 이름, 물감 3색, 내 그림들을 채운다
         void Prepare(string sceneName)
         {
             if (mapName != null)
@@ -178,19 +145,7 @@ namespace LastBullet.UI
                     colorNames[i].text = PaintColors.KoreanNames[index];
             }
 
-            ShowRandomPainting();
-
-            if (messages != null && messages.Length > 0)
-            {
-                string[] parts = messages[Random.Range(0, messages.Length)].Split('|');
-                if (jokeQuestion != null)
-                    jokeQuestion.text = parts[0].Trim();                       // 제목 (게임 팁 / 할아버지의 메모)
-                if (jokeAnswer != null)
-                {
-                    jokeAnswer.text = parts.Length > 1 ? parts[1].Trim() : ""; // 글은 바로 보인다
-                    jokeAnswer.gameObject.SetActive(true);
-                }
-            }
+            ShowPaintings();
 
             if (barFill != null)
                 barFill.fillAmount = 0f;
@@ -198,31 +153,49 @@ namespace LastBullet.UI
                 loadingText.text = "불러오는 중...";
         }
 
-        // 내가 그린 작품 중 하나를 무작위로 보여 준다 (없으면 빈 그림)
-        void ShowRandomPainting()
+        // 내가 그린 작품들을 무작위 순서로: 첫 장은 큰 액자, 나머지는 아래 줄 칸에 (없으면 빈 그림과 안내 글)
+        void ShowPaintings()
         {
-            if (paintingImage == null)
-                return;
-            var list = PaintingLibrary.LoadList();
-            Texture2D texture = null;
-            for (int tries = 0; tries < 5 && texture == null && list.Count > 0; tries++)
-                texture = PaintingLibrary.LoadTexture(list[Random.Range(0, list.Count)]);
+            foreach (var item in made)
+                Destroy(item);
+            made.Clear();
 
-            if (shownSprite != null)
+            var list = PaintingLibrary.LoadList();
+            for (int i = list.Count - 1; i > 0; i--) // 섞기
             {
-                Destroy(shownSprite);
-                shownSprite = null;
+                int k = Random.Range(0, i + 1);
+                (list[i], list[k]) = (list[k], list[i]);
             }
-            if (texture != null)
+            int next = 0;
+            Sprite NextSprite()
             {
-                shownSprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
-                paintingImage.sprite = shownSprite;
+                while (next < list.Count)
+                {
+                    var texture = PaintingLibrary.LoadTexture(list[next++]);
+                    if (texture == null)
+                        continue;
+                    var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+                    made.Add(texture);
+                    made.Add(sprite);
+                    return sprite;
+                }
+                return null;
             }
-            else
+
+            if (paintingImage != null)
             {
-                paintingImage.sprite = emptyPainting;
+                var first = NextSprite();
+                paintingImage.sprite = first != null ? first : emptyPainting;
+                paintingImage.enabled = paintingImage.sprite != null;
             }
-            paintingImage.enabled = paintingImage.sprite != null;
+            for (int i = 0; stripImages != null && i < stripImages.Length; i++)
+            {
+                var sprite = NextSprite();
+                stripImages[i].sprite = sprite;
+                stripImages[i].transform.parent.gameObject.SetActive(sprite != null); // 칸(작은 액자)째로 숨긴다
+            }
+            if (noPaintingText != null)
+                noPaintingText.gameObject.SetActive(list.Count == 0);
         }
     }
 }

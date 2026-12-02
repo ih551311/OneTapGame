@@ -10,8 +10,8 @@ namespace LastBullet.EditorTools
 {
     // 미술관에서 전투 장소를 고를 때 뜨는 로딩 화면을 만든다 (2026-11-06 사용자 요청).
     //   그림 칸 (이미 있으면 덮어쓰지 않는다): Assets/UI/Loading_Bg.png(배경) · Loading_Frame.png(내 그림 액자, 9-slice) ·
-    //     Loading_JokePanel.png(아재개그 종이 판, 9-slice) · Loading_BarBg.png(막대 바닥, 9-slice) · Loading_BarFill.png(막대 채움)
-    //   씬 1_Museum: Canvas/LoadingScreen (화면 전체 크기, 맨 위) 아래에 배경, 내 그림 액자, 맵 이름, 얻는 물감 3색, 아재개그 판, 불러오는 막대를 만든다.
+    //     Loading_BarBg.png(막대 바닥, 9-slice) · Loading_BarFill.png(막대 채움)
+    //   씬 1_Museum: Canvas/LoadingScreen (화면 전체 크기, 맨 위) 아래에 배경, 내 그림 액자, 맵 이름, 얻는 물감 3색, 내가 그린 그림 줄(작은 액자 6칸), 불러오는 막대를 만든다.
     //   StageSelectPopup이 LoadingScreen.Load(씬 이름)을 부른다.
     // 이미 만들었으면 지우고 다시 만든다. 메뉴: LastBullet > Phase 80 로딩 화면 만들기
     public static class Phase80LoadingScreenSetup
@@ -78,15 +78,26 @@ namespace LastBullet.EditorTools
                 Place(names[i].rectTransform, new Vector2(x + 30f, 466f), new Vector2(80f, 40f));
             }
 
-            // 아재개그 판
-            var jokePanel = NewImage("JokePanel", root, "Assets/UI/Loading_JokePanel.png", 24f);
-            jokePanel.type = Image.Type.Sliced;
-            Place(jokePanel.rectTransform, new Vector2(0f, -300f), new Vector2(1500f, 250f));
-            var question = NewText("JokeQuestion", jokePanel.rectTransform, font, "게임 팁", 46f, Brown, TextAlignmentOptions.Center);
-            Place(question.rectTransform, new Vector2(0f, 45f), new Vector2(1380f, 90f));
-            var answer = NewText("JokeAnswer", jokePanel.rectTransform, font, "머리를 맞히면 피해 2배, 물감도 1.5배예요.", 58f, Accent, TextAlignmentOptions.Center);
-            Place(answer.rectTransform, new Vector2(0f, -45f), new Vector2(1380f, 100f));
-            answer.gameObject.SetActive(false);
+            // 내가 그동안 그린 그림 줄 (2026-12-02 사용자 요청: 게임 팁 판 대신). 작은 액자 6칸, 그림이 모자라면 남는 칸은 숨고 가운데로 모인다.
+            var strip = NewRect("PaintingStrip", root);
+            Place(strip, new Vector2(0f, -300f), new Vector2(1500f, 210f));
+            var layout = strip.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 30f;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            var stripImages = new Image[6];
+            for (int i = 0; i < stripImages.Length; i++)
+            {
+                var small = NewImage($"SmallFrame_{i}", strip, "Assets/UI/Loading_Frame.png", 20f);
+                small.type = Image.Type.Sliced;
+                small.rectTransform.sizeDelta = new Vector2(200f, 200f);
+                stripImages[i] = NewImage("Painting", small.rectTransform, "Assets/UI/Profile_Empty.png", 0f);
+                Place(stripImages[i].rectTransform, Vector2.zero, new Vector2(170f, 170f));
+            }
+            var noPainting = NewText("NoPaintingText", root, font, "아직 그린 그림이 없어요", 40f, CreamDim, TextAlignmentOptions.Center);
+            Place(noPainting.rectTransform, new Vector2(0f, -300f), new Vector2(1200f, 80f));
+            noPainting.gameObject.SetActive(false);
 
             // 불러오는 막대
             var loadingText = NewText("LoadingText", root, font, "불러오는 중...", 30f, CreamDim, TextAlignmentOptions.Left);
@@ -112,8 +123,8 @@ namespace LastBullet.EditorTools
             so.FindProperty("mapName").objectReferenceValue = mapName;
             SetArray(so.FindProperty("colorIcons"), icons);
             SetArray(so.FindProperty("colorNames"), names);
-            so.FindProperty("jokeQuestion").objectReferenceValue = question;
-            so.FindProperty("jokeAnswer").objectReferenceValue = answer;
+            SetArray(so.FindProperty("stripImages"), stripImages);
+            so.FindProperty("noPaintingText").objectReferenceValue = noPainting;
             so.FindProperty("barFill").objectReferenceValue = fill;
             so.FindProperty("loadingText").objectReferenceValue = loadingText;
             string[] colorNames9 = { "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "White", "Black" };
@@ -192,8 +203,6 @@ namespace LastBullet.EditorTools
         {
             Make("Assets/UI/Loading_Bg.png", 512, 288, Background);
             Make("Assets/UI/Loading_Frame.png", 128, 128, Frame);
-            if (!File.Exists("Assets/UI/Loading_JokePanel.png") && File.Exists("Assets/UI/Hud_Panel.png"))
-                File.Copy("Assets/UI/Hud_Panel.png", "Assets/UI/Loading_JokePanel.png"); // 종이 패널과 같은 느낌
             Make("Assets/UI/Loading_BarBg.png", 128, 36, BarBackground);
             Make("Assets/UI/Loading_BarFill.png", 256, 36, BarFillColor);
         }
