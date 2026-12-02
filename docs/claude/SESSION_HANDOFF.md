@@ -924,6 +924,7 @@ unFovBonus와 관련 코드 삭제). 미술관에는 **걸을 때 시점 흔들�
 - 사용자: "스토리 없이 체험 게임 느낌으로. 직접 물감을 모아서 그림 9개를 채우는 게임." 기획서 2.11(세계관과 스토리)은 이제 쓰지 않는다.
 - 메뉴 `LastBullet > Phase 112 이야기 빼기` (`Phase112RemoveStorySetup.cs`): 입구 우체통(Mailbox)·편지 창(StoryPopup)·Prompt_Story, 일기장 창(DiaryPopup)·Prompt_Diary, 책상의 InteractDevice(일기장 읽기), 길 안내의 mailbox·diary 단계를 지운다. 책상(GrandpaDesk)과 결말 보기(EndingDevice, F)는 남긴다.
 - `Phase99TutorialGuideSetup`도 지도 탁자부터 4단계만 만든다. 예전 메뉴 Phase 74·76·100(이야기 안내판·일기장·편지함)은 다시 누르면 이야기가 돌아오니 누르지 않는다.
-- 남은 일: 결말 글 `Assets/UI/0_EndingPages.txt`에 할아버지·편지·일기장 이야기가 남아 있다 (사용자에게 물어봄).
+- 이어서(사용자: "미술관 완성이라고 뜨고 내가 그린 그림들 뜨게"): 메뉴 `LastBullet > Phase 113 미술관 완성 창`. 결말 이야기 창(EndingPopup)을 지우고 `EndingDevice`가 그림 모음 창(`EndingGalleryPopup`, 제목 "미술관 완성")을 연다. 9번째 액자를 채운 순간(액자 창이 닫히면) 저절로 한 번 열리고, 그 뒤에는 책상 앞 "[F] 내 그림 보기". `Assets/UI/0_EndingPages.txt`는 이제 안 쓴다.
+- 확인: 창을 직접 열어 캡처(제목·그림·다시하기). 못 한 것: 실제로 9칸을 채워 저절로 열리는 순간 (저장을 건드리지 않으려고).
 - 확인: 미술관 재생, 콘솔 오류 없음, 길 안내 단계 map·craft·paint·frame. 못 한 것: 새로 시작했을 때 길 안내 화면 (이미 그림을 걸어서 안내가 안 뜸).
 
