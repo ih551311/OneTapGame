@@ -62,7 +62,7 @@
 | `Assets/UI/Title_Stroke_Normal/Hover/Pressed.png` | 타이틀 메뉴 단추: 보통(투명)·마우스 올림(연한 붓질)·누름(진한 붓질) | 160×92 | 9-slice 테두리 40 |
 | `Assets/UI/Title_Paper.png` | 프로필·최근 그림을 붙인 흰 종이 | 64×64 | 9-slice 테두리 14 |
 | `Assets/UI/Title_Tape.png` | 종이를 붙인 마스킹테이프 (종이마다 자식 `Tape`) | 110×34 | 반투명 |
-| (Phase 109, 2026-12-02) 공용 창·단추 그림 | `Popup_Panel`·`BagPanel`·`Hud_*`·`Slot_*`·`Gallery_*`·`Paint_Panel`·`Paint_CanvasFrame`·`Input_Background` 등은 종이 (창은 누런 미색, 화면에 늘 떠 있는 판은 더 어두운 오래된 종이), `Button_*`·`Paint_Button_*`는 회색 붓질 띠, `Button_Close`는 숯색 X, `Slider_*`·`Scrollbar_*`는 붓 띠, `Loading_Bg`는 캔버스. `Profile_Empty`(빈 프로필 그림)와 `Title_Paper`도 이 메뉴가 다시 그린다. 크기·9-slice 테두리 값은 예전 그대로 | | 메뉴 `LastBullet > Phase 109 창과 단추를 종이 풍으로`를 다시 누르면 이 그림들을 다시 그려 덮어쓴다 (직접 그린 그림을 넣은 뒤에는 누르지 않기) |
+| (Phase 109, 2026-12-02) 공용 창·단추 그림 | `Popup_Panel`·`BagPanel`·`Hud_*`·`Slot_*`·`Gallery_*`·`Paint_Panel`·`Paint_CanvasFrame`·`Input_Background` 등은 종이 (창은 누런 미색, 화면에 늘 떠 있는 판은 더 어두운 오래된 종이), `Button_*`·`Paint_Button_*`는 회색 붓질 띠, `Button_Close`는 숯색 X, `Slider_*`·`Scrollbar_*`는 붓 띠, `Loading_Bg`는 캔버스. `Profile_Empty`(빈 프로필 그림), `Skill_PaintBomb`(물감 폭탄 아이콘), `Title_Paper`도 이 메뉴가 다시 그린다. 크기·9-slice 테두리 값은 예전 그대로 | | 메뉴 `LastBullet > Phase 109 창과 단추를 종이 풍으로`를 다시 누르면 이 그림들을 다시 그려 덮어쓴다 (직접 그린 그림을 넣은 뒤에는 누르지 않기) |
 | `Assets/UI/Slider_Background.png` | 슬라이더 바탕 | 128×32 | **9-slice**, 모서리 12px |
 | `Assets/UI/Slider_Fill.png` | 슬라이더 채움 | 128×32 | **9-slice**, 모서리 12px |
 | `Assets/UI/Slider_Handle.png` | 슬라이더 손잡이 | 64×64 | |

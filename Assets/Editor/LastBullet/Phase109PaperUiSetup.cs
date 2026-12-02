@@ -60,6 +60,7 @@ namespace LastBullet.EditorTools
             Redraw("Paint_Button_Done_Disabled", (x, y, w, h) => Stroke(x, y, w, h, off));
             Redraw("Button_Close", CloseX);
             Redraw("Profile_Empty", ProfileEmpty);
+            Redraw("Skill_PaintBomb", SkillIcon);
             Redraw("Title_Paper", EdgedPaper);
 
             Redraw("Slider_Background", (x, y, w, h) => Band(x, y, w, h, normal, 0.28f));
@@ -82,9 +83,11 @@ namespace LastBullet.EditorTools
                             texts++;
                     foreach (var image in root.GetComponentsInChildren<Image>(true))
                     {
-                        if (image.sprite == null)
+                        if (image == null || image.sprite == null) // 앞에서 지운 옛 테이프는 건너뛴다
                             continue;
-                        if (image.sprite.name == "Popup_Panel" && AddTape(image, tape))
+                        if (image.name == "Badge" && image.sprite.name == "Skill_Cooldown")
+                            image.color = Ink; // 물감 폭탄 칸의 [E] 동그라미: 갈색 → 숯색
+                        else if (image.sprite.name == "Popup_Panel" && AddTape(image, tape))
                             tapes++;
                         else if (System.Array.IndexOf(HudSprites, image.sprite.name) >= 0 && ParentSprite(image.transform) == null)
                         {
@@ -144,7 +147,7 @@ namespace LastBullet.EditorTools
             float[] tapeX = { -0.3f, 0f, 0.25f, -0.3f }; // 판 가로 길이에 대한 테이프 위치 (L자 판은 높은 왼쪽 칸 위)
             panel.transform.localRotation = Quaternion.Euler(0f, 0f, angles[i]);
             AddHudTape(panel, tape, "Tape", tapeX[i], i % 2 == 0 ? 4f : -3f);
-            if (i == 0) // 넓은 재료 판은 오른쪽에도 한 장
+            if (i == 0 && panel.gameObject.scene.name == "1_Museum") // 미술관의 넓은 재료 판만 오른쪽에도 한 장 (전투의 좁은 판은 한 장)
                 AddHudTape(panel, tape, "Tape2", 0.3f, -5f);
         }
 
@@ -238,6 +241,41 @@ namespace LastBullet.EditorTools
             var bg = new Color(0.92f + n, 0.885f + n, 0.81f + n, 1f);
             var figure = new Color(0.58f + n, 0.46f + n, 0.33f + n, 1f);
             return Color.Lerp(bg, figure, inside);
+        }
+
+        // 물감 폭탄 아이콘: 베이지 종이 동그라미 + 갈색 테두리 + 빨강·노랑·파랑 물감 방울
+        static Color SkillIcon(int x, int y, int w, int h)
+        {
+            var c = new Vector2((w - 1) * 0.5f, (h - 1) * 0.5f);
+            var p = new Vector2(x, y);
+            float r = Vector2.Distance(p, c);
+            float outer = w * 0.47f;
+            if (r > outer + 0.5f)
+                return Color.clear;
+            float edgeA = Mathf.Clamp01(outer + 0.5f - r);
+            if (r > outer - 3f)
+                return new Color(0.5f, 0.42f, 0.32f, edgeA);
+            float n = (Hash(x, y) - 0.5f) * 0.02f + (Mathf.PerlinNoise(x * 0.08f, y * 0.08f) - 0.5f) * 0.04f;
+            var color = new Color(0.88f + n, 0.82f + n, 0.71f + n, 1f);
+            // 방울: (중심 비율, 반지름 비율, 색) — 나중에 그린 것이 위
+            Blob(ref color, p, w, new Vector2(0.4f, 0.6f), 0.2f, new Color32(0xD9, 0x3B, 0x2F, 0xFF));
+            Blob(ref color, p, w, new Vector2(0.62f, 0.57f), 0.17f, new Color32(0xF2, 0xC4, 0x1D, 0xFF));
+            Blob(ref color, p, w, new Vector2(0.5f, 0.37f), 0.2f, new Color32(0x2F, 0x6F, 0xD0, 0xFF));
+            return color;
+        }
+
+        static void Blob(ref Color color, Vector2 p, int w, Vector2 center, float radius, Color paint)
+        {
+            var c = center * w;
+            float wobble = 1f + (Mathf.PerlinNoise(p.x * 0.12f + center.x * 9f, p.y * 0.12f) - 0.5f) * 0.25f;
+            float d = Vector2.Distance(p, c) - radius * w * wobble;
+            if (d > 0.5f)
+                return;
+            float a = Mathf.Clamp01(0.5f - d);
+            // 왼쪽 위에 작은 반사광
+            float shine = Mathf.Clamp01(1f - Vector2.Distance(p, c + new Vector2(-0.35f, 0.35f) * radius * w) / (radius * w * 0.35f)) * 0.35f;
+            var lit = Color.Lerp(paint, Color.white, shine);
+            color = Color.Lerp(color, lit, a);
         }
 
         // 타이틀 프로필·액자 종이: 가장자리 선을 조금 진하게
