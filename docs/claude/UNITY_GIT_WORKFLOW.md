@@ -49,6 +49,8 @@
 
 ## 4. 깃 (Fork)
 
+> 커밋 규칙은 [`COMMIT_GUIDE.md`](COMMIT_GUIDE.md)가 기준이다 (2026-12-03). 아래와 다르면 그쪽을 따른다.
+
 - `git` 이 PATH 에 없다. Fork 에 들어 있는 git 을 쓴다.
 
 ```powershell
